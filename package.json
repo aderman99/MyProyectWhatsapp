@@ -1,0 +1,58 @@
+{
+  "name": "bhk-bot",
+  "version": "1.1.0",
+  "description": "🤖 BHK WhatsApp Bot — Bot de WhatsApp profesional con IA (Gemini), generación de imágenes, descarga de TikTok, texto a voz y más. Node.js + Baileys, sin navegador",
+  "main": "bhk-bot.js",
+  "scripts": {
+    "start": "node bhk-bot.js",
+    "dev": "node bhk-bot.js",
+    "check": "node scripts/check-syntax.js"
+  },
+  "keywords": [
+    "whatsapp",
+    "bot",
+    "whatsapp-bot",
+    "baileys",
+    "gemini",
+    "gemini-ai",
+    "ai",
+    "ia",
+    "chatbot",
+    "nodejs",
+    "tiktok-downloader",
+    "text-to-speech",
+    "automation",
+    "whatsapp-automation",
+    "termux",
+    "open-source"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "Tutos Benhack",
+    "url": "https://www.youtube.com/@BenhackDev"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BenhackDev/bhk-whatsapp-bot.git"
+  },
+  "bugs": {
+    "url": "https://github.com/BenhackDev/bhk-whatsapp-bot/issues"
+  },
+  "homepage": "https://github.com/BenhackDev/bhk-whatsapp-bot#readme",
+  "funding": {
+    "type": "other",
+    "url": "https://www.youtube.com/@BenhackDev"
+  },
+  "dependencies": {
+    "@distube/ytdl-core": "^4.16.12",
+    "@google/genai": "^1.8.1",
+    "@whiskeysockets/baileys": "^7.0.0-rc14",
+    "axios": "^1.7.9",
+    "dotenv": "^16.4.7",
+    "node-webpmux": "^3.2.1",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
