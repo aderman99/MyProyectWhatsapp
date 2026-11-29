@@ -99,7 +99,7 @@ async function dispatchCommand(parsed, message, client) {
             await showStatus(client, message);
             break;
 
-        //case 'bot':
+        case 'bot':
         //case 'actibot':
         case 'activar':
         case 'desactivar':
