@@ -31,7 +31,7 @@ async function showMenu(client, message, userId) {
             //{ icon: '🔔', label: '#bot on', desc: 'Activa el bot en este chat o en este grupo (alias: #actibot).' },
             { icon: '📝', label: '#reg', desc: 'Registra tu nombre y alias (en privado).' },
             { icon: '👤', label: '#perfil', desc: 'Mira tu ficha y tu fecha de registro.' },
-            { icon: '👑', label: '.creador', desc: 'Conoce al creador y sus redes.' },
+            { icon: '👑', label: '.creador', desc: 'Conoce al creador y sus redes.' }
             //{ icon: '🧠', label: '.ayuda', desc: 'Aprende a usar el bot a fondo.' }
         ],
         {
