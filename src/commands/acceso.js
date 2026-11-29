@@ -223,6 +223,7 @@ async function comandoBot(parsed, message, client) {
 
         const usuario = await activarUsuario(chatId, { por: 'bot-on' });
         if (!usuario) return respond(client, message, error('No se pudo activar tu número.'));
+        if (!admin) return respond(client, message, error('Solo administradores pueden activar tu número.'));
 
         const faltaPerfil = !usuario.nombre || !usuario.alias;
         return respond(client, message, success([
