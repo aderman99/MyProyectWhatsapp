@@ -190,5 +190,6 @@ module.exports = {
     esGrupo,
     esAdmin,
     verificarAcceso,
-    enviarAvisoSinAcceso
+    enviarAvisoSinAcceso,
+    enviarAvisoSinAcceso2
 };
