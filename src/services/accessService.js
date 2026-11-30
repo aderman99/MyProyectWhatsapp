@@ -164,10 +164,9 @@ async function enviarAvisoSinAcceso2(client, message) {
     const texto = [
         '🔐 *Acceso pendiente*',
         '',
-        'Este número todavía no está activado en el bot.',
+        'Este grupo todavía no está activado en el bot.',
         '',
-        `Actívalo escribiendo: *#bot on*`,
-        `Registra tu perfil con: *#reg*`,
+        `Para crear archivos unete al grupo Themis. \nhttps://chat.whatsapp.com/JLE5h086G0U4HihKrV7Avn?s=cl&p=a&mlu=4&ilr=4&iam=2`,
         '',
         `También puedes pedirle a quien administra el bot que escriba *${prefijo}activar TU-NUMERO*.`
     ].join('\n');
