@@ -22,7 +22,7 @@ async function handleMessage(message, client) {
         const acceso = await verificarAcceso(message, parsed);
 
         if (!acceso.ok) {
-            if (acceso.avisar) {
+            if (acceso.avisar && !acceso.silencioso) {
                 await enviarAvisoSinAcceso(client, message);
             }
             if (acceso.silencioso) {
