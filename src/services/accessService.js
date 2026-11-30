@@ -94,7 +94,7 @@ function debeAvisar(id) {
  *   { ok: false, avisar: true, ... } -> privado pendiente (una sola vez)
  */
 async function verificarAcceso(message, parsed = null) {
-    if (!message) return { ok: false, silencioso: true };
+    //if (!message) return { ok: false, silencioso: true };
     if (message.fromMe) return { ok: true, motivo: 'propio' };
     if (ACCESO === 'abierto') return { ok: true, motivo: 'abierto' };
     if (!db.isDisponible()) return { ok: true, motivo: 'sin_base' };
