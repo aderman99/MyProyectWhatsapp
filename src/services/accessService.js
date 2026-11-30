@@ -112,7 +112,10 @@ async function verificarAcceso(message, parsed = null) {
 
         // Silencio total en grupos no autorizados: el bot no debe dar señales.
         logger.debug(`[Acceso] Grupo ignorado (no activado): ${chatId}`);
-        return { ok: false, silencioso: true };
+        return { ok: false, silencioso: true,
+               avisar: debeAvisar(autorId),
+        chatId
+               };
     }
 
     await registrarUsuario(autorId);
