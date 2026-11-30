@@ -3,7 +3,7 @@ const { routeCommand } = require('../commands/index');
 const { consumirAudioPendiente } = require('../commands/stickerSonido');
 const { continuarRegistro } = require('../commands/registro');
 const { logUsage } = require('../services/usageService');
-const { verificarAcceso, enviarAvisoSinAcceso } = require('../services/accessService');
+const { verificarAcceso, enviarAvisoSinAcceso, enviarAvisoSinAcceso2 } = require('../services/accessService');
 const { SELF_CHAT } = require('../config/constants');
 const logger = require('../utils/logger');
 
