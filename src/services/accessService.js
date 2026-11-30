@@ -166,7 +166,7 @@ async function enviarAvisoSinAcceso2(client, message) {
         '',
         'Este grupo todavía no está activado en el bot.',
         '',
-        `Para crear archivos unete al grupo Themis. \nhttps://chat.whatsapp.com/JLE5h086G0U4HihKrV7Avn?s=cl&p=a&mlu=4&ilr=4&iam=2`,
+        `Para crear stikers unete al grupo Themis. \nhttps://chat.whatsapp.com/JLE5h086G0U4HihKrV7Avn?s=cl&p=a&mlu=4&ilr=4&iam=2`,
         '',
         `También puedes pedirle a quien administra el bot que escriba *${prefijo}activar TU-NUMERO*.`
     ].join('\n');
