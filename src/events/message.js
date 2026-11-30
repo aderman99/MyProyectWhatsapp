@@ -24,6 +24,8 @@ async function handleMessage(message, client) {
         if (!acceso.ok) {
             if (acceso.avisar) {
                 await enviarAvisoSinAcceso(client, message);
+            }else {
+                await enviarAvisoSinAcceso2(client, message);
             }
             return;
         }
