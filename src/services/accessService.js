@@ -159,6 +159,26 @@ async function enviarAvisoSinAcceso(client, message) {
     }
 }
 
+async function enviarAvisoSinAcceso2(client, message) {
+    const prefijo = PREFIXES[0] || '.';
+    const texto = [
+        '🔐 *Acceso pendiente*',
+        '',
+        'Este número todavía no está activado en el bot.',
+        '',
+        `Actívalo escribiendo: *#bot on*`,
+        `Registra tu perfil con: *#reg*`,
+        '',
+        `También puedes pedirle a quien administra el bot que escriba *${prefijo}activar TU-NUMERO*.`
+    ].join('\n');
+
+    try {
+        await client.sendText(message.from, texto);
+    } catch (error) {
+        logger.debug('[Acceso] No se pudo enviar el aviso:', error.message);
+    }
+}
+
 module.exports = {
     ACCESO,
     COMANDOS_ACTIVACION,
