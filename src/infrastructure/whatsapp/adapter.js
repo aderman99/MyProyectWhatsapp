@@ -99,15 +99,18 @@ class BaileysAdapter {
      * el bot reintentaba cada 30 s para siempre sin pedir un QR nuevo.
      */
     onLoggedOut() {
-        this.stopped = true;
-        clearTimeout(this.reconnectTimer);
-        try {
-            clearSession();
-            logger.warn('[BOT] 🗑️ Credenciales de sesión inválidas eliminadas.');
-        } catch (e) {
-            logger.warn('[BOT] No se pudo limpiar la sesión:', e.message);
-        }
-        logger.warn('[BOT] Reinicia el bot (node bhk-bot.js) y escanea un nuevo código QR.');
+    clearTimeout(this.reconnectTimer);
+
+    try {
+        clearSession();
+        logger.warn('[BOT] 🗑️ Credenciales de sesión inválidas eliminadas.');
+    } catch (e) {
+        logger.warn('[BOT] No se pudo limpiar la sesión:', e.message);
+    }
+
+    this.stopped = false;
+    this.reconnectAttempts = 0;
+    logger.warn('[BOT] Solicitando una nueva sesión y código QR...');
     }
 
     scheduleReconnect() {
