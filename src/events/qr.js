@@ -1,11 +1,12 @@
 const qrcode = require('qrcode-terminal');
 const logger = require('../utils/logger');
 
-let qrShown = false;
+let lastQr = null;
 
 function handleQr(qr) {
-    if (qrShown) return;
-    qrShown = true;
+    if (!qr || qr === lastQr) return;
+
+    lastQr = qr;
     logger.info('📱 Esperando escaneo QR...');
     logger.raw('');
     logger.raw('📱 ESCANEA ESTE CÓDIGO QR CON WHATSAPP:');
@@ -16,4 +17,3 @@ function handleQr(qr) {
 }
 
 module.exports = { handleQr };
-
