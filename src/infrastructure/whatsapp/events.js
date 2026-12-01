@@ -107,16 +107,16 @@ function wireEvents(sock, callbacks, adapter) {
         }
 
         if (connection === 'close') {
-            const statusCode = lastDisconnect?.error?.output?.statusCode;
+    const statusCode = lastDisconnect?.error?.output?.statusCode;
 
-            if (statusCode === DisconnectReason.loggedOut) {
-                callbacks.onAuthFailure?.('Sesión cerrada desde WhatsApp.');
-                // BHK-07: sesión invalidada — limpiar credenciales y NO reconectar.
-                adapter.onLoggedOut?.();
-            } else {
-                callbacks.onDisconnect?.(statusCode);
-                adapter.scheduleReconnect();
-            }
+    if (statusCode === DisconnectReason.loggedOut) {
+        callbacks.onAuthFailure?.('Sesión cerrada desde WhatsApp.');
+        adapter.onLoggedOut?.();
+        adapter.scheduleReconnect();
+    } else {
+        callbacks.onDisconnect?.(statusCode);
+        adapter.scheduleReconnect();
+    }
         }
     });
 
