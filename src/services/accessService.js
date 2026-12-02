@@ -69,7 +69,7 @@ function esAdmin(message) {
         message.from
     ].filter(Boolean);
 
-        const chat = await client.getGroupMetadata(message.from);
+        const chat = await message.getGroupMetadata(message.from);
         
         const senderId = message.author || message.from.replace('@g.us', '@c.us');
         const participant = chat.participants.find(p => p.id._serialized === senderId);
