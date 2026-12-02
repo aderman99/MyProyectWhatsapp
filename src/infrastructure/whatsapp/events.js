@@ -160,21 +160,7 @@ function toBotMessage(sock, raw, adapter) {
     const author = propio
         ? (jidPropio(sock) || chatId)
         : (participanteConNumero || participantes[0] || chatId);
-
-    return {
-    body: extractText(raw),
-    from: chatId,
-    author,
-    authorPn: key.participantPn
-        ? normalizeJid(key.participantPn)
-        : null,
-    authorAlt: key.participantAlt
-        ? normalizeJid(key.participantAlt)
-        : null,
-    fromMe: propio,
-    // ...
-};
-    /*
+    
     return {
         body: extractText(raw),
         from: chatId,
@@ -197,7 +183,7 @@ function toBotMessage(sock, raw, adapter) {
             );
         }
     };
-    */
+    
 }
     
 function wireEvents(sock, callbacks, adapter) {
