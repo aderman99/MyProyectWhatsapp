@@ -86,7 +86,7 @@ function esAdmin(message) {
     return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
 }}
 */
-
+/*
 function esAdmin(id, message) {
     if (!message){ return false;}
     else if (message.fromMe){
@@ -105,6 +105,7 @@ function esAdmin(id, message) {
     //console.error(`[HORARIO] No se pudie3: *${soloDigitos(message.author || message.from)}*`);
     return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
 }}
+*/
 
 function esAdmin(message) {
     if (!message){ return false;}
@@ -164,7 +165,7 @@ async function verificarAcceso(message, parsed = null) {
 
     const chatId = normalizarJid(message.from);
     const autorId = normalizarJid(message.author || message.from);
-    const admin = esAdmin(autorId, message);
+    const admin = esAdmin(message);
 
     if (esGrupo(chatId)) {
         await registrarGrupo(chatId);
