@@ -187,6 +187,7 @@ async function comandoBot(parsed, message, client) {
     const admin = exigirAdmin(message);
     const valor = (parsed.args || '').trim().toLowerCase().split(/\s+/)[0];
 
+    return respond(client, message, error(`Solo un administrado *${enGrupo}* *${admin}*`));
     if (enGrupo && !admin) {
         return respond(client, message, error('Solo un administrador puede activar o apagar el bot en este grupo.'));
     }
