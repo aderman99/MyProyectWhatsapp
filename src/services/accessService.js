@@ -69,12 +69,19 @@ function esAdmin(message) {
         message.from
     ].filter(Boolean);
 
-        console.error(`Horario *${message.author}* X
-        *${message.authorPn}* X
-        *${message.authorAlt}* x
-        *${message.participantPn}* x
-        *${message.participantAlt}* x
-        *${message.from}*`);
+        const senderId = message.author || message.from.replace('@g.us', '@c.us');
+        const botNumber = client.getMyId();
+        logger.info('[TAGALL] Sender:', senderId, '- Bot:', botNumber);
+
+        const participant = chat.participants.find(p => p.id._serialized === senderId);
+
+        const esAdmin = participant && (
+            participant.isAdmin === true ||
+            participant.isSuperAdmin === true ||
+            participant.type === 'admin' ||
+            participant.type === 'superadmin'
+        );
+        console.error(`Horario *${esAdmin}*`);
     //console.error(`[HORARIO] No se pudie3: *${soloDigitos(message.author || message.from)}*`);
     return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
 }}
