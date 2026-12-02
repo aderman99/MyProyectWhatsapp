@@ -78,7 +78,7 @@ yt-dlp --version
 
 ```bash
 cd ~
-git clone https://github.com/BenhackDev/bhk-whatsapp-bot.git
+git clone https://github.com/MyProyectWhatsapp/MyProyectWhatsapp.git
 cd bhk-whatsapp-bot
 ```
 
@@ -190,7 +190,7 @@ Termux se cierra cuando bloqueas el teléfono o si la app se cierra. Soluciones:
 **Opción B — Ejecutar con `nohup` (fondo):**
 
 ```bash
-cd ~/bhk-whatsapp-bot
+cd ~/MyProyectWhatsapp
 nohup npm start > bot.log 2>&1 &
 ```
 
@@ -215,7 +215,7 @@ npm start
 ## 11. Actualizar el bot
 
 ```bash
-cd ~/bhk-whatsapp-bot
+cd ~/MyProyectWhatsapp
 git pull origin main
 npm install --allow-git=all
 npm start
@@ -254,7 +254,7 @@ npm start
 **¿Error raro?** Revisa el log completo:
 
 ```bash
-cd ~/bhk-whatsapp-bot
+cd ~/MyProyectWhatsapp
 npm start 2>&1 | tee error.log
 ```
 
@@ -264,8 +264,8 @@ Y abre un issue en el repositorio con el contenido de `error.log`.
 
 ## 🧹 Extras útiles
 
-- **Carpeta de trabajo:** el proyecto vive en `~/bhk-whatsapp-bot`
-- **Compartir el QR con tu PC:** `cd ~/bhk-whatsapp-bot` y usa `scp` o apps de captura
+- **Carpeta de trabajo:** el proyecto vive en `~/MyProyectWhatsapp`
+- **Compartir el QR con tu PC:** `cd ~/MyProyectWhatsapp` y usa `scp` o apps de captura
 - **Vuelve a escanear el QR:** borra la sesión: `rm -rf session/* && npm start`
 - **Actualiza yt-dlp:** `pip install -U yt-dlp` (TikTok cambia y yt-dlp se actualiza seguido)
 
