@@ -1,7 +1,34 @@
 const { loadExcludedGroups, saveExcludedGroups } = require('../services/groupScheduleService');
+const { error, success, info, warn } = require('../config/branding');
+const db = require('../config/database');
+const { getGrupoById } = require('../services/groupService');
+const logger = require('../utils/logger');
+const {
+    ACCESO,
+    CLAVE_ACTIVACION,
+    esAdmin,
+    esGrupo,
+    normalizarJid,
+    jidDeNumero
+} = require('../services/accessService');
+const {
+    activarUsuario,
+    desactivarUsuario,
+    getUserById,
+    listarUsuarios
+} = require('../services/userService');
+const {
+    activarGrupo,
+    desactivarGrupo,
+    listarGrupos
+} = require('../services/groupService');
 
 function isGroupChat(message) {
     return message.from && message.from.endsWith('@g.us');
+}
+
+function exigirAdmin(message) {
+    return esAdmin(message);
 }
 
 async function gestionarHorario(parsed, message, client) {
@@ -25,6 +52,10 @@ async function gestionarHorario(parsed, message, client) {
 
     let excluded = loadExcludedGroups();
     const groupId = message.from;
+
+    if (!exigirAdmin(message)) {
+        return respond(client, message, error('Solo el administrador del bot puede usar este comando.'));
+    }
 
     if (parsed.command === 'excluirgrupo') {
         excluded = saveExcludedGroups([...excluded, groupId]);
