@@ -58,10 +58,10 @@ function jidDeNumero(valor) {
 function esAdmin(message) {
     if (!message){ return false;}
     else if (message.fromMe){
-        logger.debug(`[Acceso] Grupo ignorado (no activado): ${soloDigitos(message.author || message.from)}`);
+        console.error(`[HORARIO] No: *${soloDigitos(message.author || message.from)}*`);
         return true;
     }else{
-        logger.debug(`[Acceso] Grupo ignorado (activado): ${soloDigitos(message.author || message.from)}`);
+        console.error(`[HORARIO] No se pudie: *${soloDigitos(message.author || message.from)}*`);
     return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
 }}
 
