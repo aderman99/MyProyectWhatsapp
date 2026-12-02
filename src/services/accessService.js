@@ -62,6 +62,7 @@ function esAdmin(message) {
     if (!message) return false;
     if (message.fromMe) return true;
     return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
+    return participante && ["admin", "superadmin"].includes(participante.admin);
 }
 
 /** Un dueño siempre queda activo (una sola escritura por proceso). */
