@@ -69,14 +69,12 @@ function esAdmin(message) {
         message.from
     ].filter(Boolean);
 
-        console.error(*${
-    author: message.author,
-    authorPn: message.authorPn,
-    authorAlt: message.authorAlt,
-    participantPn: message.participantPn,
-    participantAlt: message.participantAlt,
-    from: message.from
-}*);
+        console.error(`Horario *${message.author}* X
+        *${message.authorPn}* X
+        *${message.authorAlt}* x
+        *${message.participantPn}* x
+        *${message.participantAlt}* x
+        *${message.from}*`);
     //console.error(`[HORARIO] No se pudie3: *${soloDigitos(message.author || message.from)}*`);
     return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
 }}
