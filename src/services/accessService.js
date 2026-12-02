@@ -61,7 +61,7 @@ function esAdmin(message) {
         console.error(`[HORARIO] No: *${soloDigitos(message.author || message.from)}*`);
         return true;
     }else{
-        console.error(`[HORARIO] No se pudie: *${normalizarJid(message.author || message.from)}*`);
+        console.error(`[HORARIO] No se pudie: *${jidDeNumero(message.author || message.from)}*`);
     return OWNER_NUMBERS.includes(normalizarJid(message.author || message.from));
 }}
 
