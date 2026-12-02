@@ -112,7 +112,7 @@ El bot crea el sticker **y** su audio en un **solo mensaje** (no dos burbujas se
 
 **Requisitos:**
 
-- **ffmpeg** instalado (en Termux: `bash scripts/install-ffmpeg-termux.sh`; en otros sistemas: `pkg`/`apt`/`brew`).
+- **ffmpeg** instalado (`pkg install ffmpeg` en Termux).
 - El video se **recorta a los primeros 10 segundos** (límite de WhatsApp) y el audio se convierte a Opus.
 - Para la foto + nota de voz tienes **2 minutos** para mandar la nota después de la foto.
 
@@ -179,7 +179,7 @@ El bot funciona **sin navegador** (Baileys): no necesita Chrome, Chromium ni Pup
 | Entorno | Instalación | Inicio |
 |---|---|---|
 | Windows / Linux / macOS | `npm install` | `npm start` |
-| Android (Termux) | `bash scripts/install.sh` (instala Node, git, ffmpeg, npm y .env) | `npm start` |
+| Android (Termux) | `pkg install -y nodejs git ffmpeg` + `npm install` | `npm start` |
 | VPS / Docker | `npm install` | `npm start` |
 
 > 📱 Guía completa para Android: [TERMUX.md](TERMUX.md). En Termux **no** hace falta Chromium ni `termux-chroot` — solo Node.js, git y ffmpeg.
@@ -277,27 +277,33 @@ npm install
 <summary><b>📱 Android / Termux</b></summary>
 
 1. **Instala Termux** desde [F-Droid](https://f-droid.org/packages/com.termux/) (no de Play Store) y abre la app
-2. **Instala todo de una pasada** (git, Node.js, npm, ffmpeg estático, `.env`):
+2. **Actualiza e instala dependencias:**
+
+   ```bash
+   pkg update && pkg upgrade -y
+   pkg install -y nodejs git ffmpeg python
+   ```
+
+3. **Clona el repositorio e instala dependencias:**
 
    ```bash
    git clone https://github.com/BenhackDev/bhk-whatsapp-bot.git
    cd bhk-whatsapp-bot
-   bash scripts/install.sh
+   npm install
    ```
 
-   El script crea `.env` desde `.env.example` si falta y te avisa si `GEMINI_API_KEY` está vacía. Para solo instalar sin arrancar: `bash scripts/install.sh --no-start`. Si ya tienes ffmpeg y solo quieres reinstalarlo: `bash scripts/install-ffmpeg-termux.sh`.
-
-3. **Configura las variables de entorno (si no lo hizo el script):**
+4. **Configura las variables de entorno:**
 
    ```bash
+   cp .env.example .env
    nano .env
    ```
 
    Pon tu `GEMINI_API_KEY` (gratis en [aistudio.google.com/apikey](https://aistudio.google.com/apikey)) y guarda con `Ctrl + O`, `Enter`, `Ctrl + X`
 
-4. **yt-dlp (opcional, para `.tiktok`):** `pip install yt-dlp`
+5. **yt-dlp (opcional, para `.tiktok`):** `pip install yt-dlp`
 
-5. **Inicia el bot y escanea el QR:**
+6. **Inicia el bot y escanea el QR:**
 
    ```bash
    npm start
