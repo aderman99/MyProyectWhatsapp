@@ -57,31 +57,62 @@ const VARIANTES = [
 const PAD_FILTER = 'scale=512:512:flags=lanczos,format=rgba,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=#00000000';
 
 // ===== ffmpeg / ffprobe =====
+// La detección se repite al usar el comando: si ffmpeg se instala con el bot
+// ya arrancado (pkg install ffmpeg), no hay que reiniciar para que funcione.
 
-const FFMPEG_CANDIDATES = [
-    process.env.FFMPEG_PATH,
-    'ffmpeg',
-    '/data/data/com.termux/files/usr/bin/ffmpeg'
-].filter(Boolean);
+const PREFIJO_TERMUX = '/data/data/com.termux/files/usr/bin';
 
-const FFPROBE_CANDIDATES = [
-    process.env.FFPROBE_PATH,
-    'ffprobe',
-    '/data/data/com.termux/files/usr/bin/ffprobe'
-].filter(Boolean);
+function candidatosBinario(nombre, variable) {
+    return [...new Set([
+        process.env[variable],
+        nombre,
+        process.env.PREFIX ? path.join(process.env.PREFIX, 'bin', nombre) : null,
+        `${PREFIJO_TERMUX}/${nombre}`,
+        `/usr/bin/${nombre}`,
+        `/usr/local/bin/${nombre}`
+    ].filter(Boolean))];
+}
 
-function detectBinary(candidates) {
+const FFMPEG_CANDIDATES = candidatosBinario('ffmpeg', 'FFMPEG_PATH');
+const FFPROBE_CANDIDATES = candidatosBinario('ffprobe', 'FFPROBE_PATH');
+
+// Un error por binario: si ffmpeg y ffprobe comparten la variable, el log de
+// "ffmpeg no encontrado" acaba mostrando el fallo de ffprobe y despista.
+const ultimoFallo = { ffmpeg: '', ffprobe: '' };
+
+function detectBinary(candidates, etiqueta) {
     for (const candidate of candidates) {
         try {
             execFileSync(candidate, ['-version'], { timeout: 5000, stdio: 'pipe' });
             return candidate;
-        } catch (e) { /* probar el siguiente */ }
+        } catch (e) {
+            ultimoFallo[etiqueta] = `${candidate}: ${e.code || e.message}`; // probar el siguiente
+        }
     }
     return null;
 }
 
-const FFMPEG = detectBinary(FFMPEG_CANDIDATES);
-const FFPROBE = detectBinary(FFPROBE_CANDIDATES);
+let FFMPEG = detectBinary(FFMPEG_CANDIDATES, 'ffmpeg');
+let FFPROBE = detectBinary(FFPROBE_CANDIDATES, 'ffprobe');
+
+/**
+ * Vuelve a buscar los binarios y devuelve su ruta (o null).
+ * Solo ffmpeg es obligatorio: sin ffprobe se usan duraciones por defecto.
+ */
+function resolverBinarios() {
+    if (!FFMPEG) FFMPEG = detectBinary(FFMPEG_CANDIDATES, 'ffmpeg');
+    if (!FFPROBE) FFPROBE = detectBinary(FFPROBE_CANDIDATES, 'ffprobe');
+    if (!FFMPEG) {
+        logger.warn(
+            `[STS] ffmpeg no encontrado | PATH=${process.env.PATH || '(vacío)'} `+
+            `| PREFIX=${process.env.PREFIX || '(sin PREFIX)'} `+
+            `| último error: ${ultimoFallo.ffmpeg || 'ninguno'}`
+        );
+    } else if (!FFPROBE) {
+        logger.warn('[STS] ffprobe no encontrado; se usará ffmpeg sin medir la duración.');
+    }
+    return { ffmpeg: FFMPEG, ffprobe: FFPROBE };
+}
 
 function tempDir() {
     return path.join(__dirname, '..', '..', 'temp');
@@ -116,7 +147,35 @@ function runFfmpeg(args) {
     );
 }
 
+// Algunos builds de ffmpeg (p. ej. los estáticos de johnvansickle para ARM)
+// ya no reconocen `-vsync` (deprecado en favor de `-fps_mode`). Otros
+// (ffmpeg antiguo de apt/Termux) no conocen `-fps_mode`. Se detecta una
+// sola vez por binario para usar la opción disponible (o ninguna).
+let _vsyncCache = { bin: null, args: null };
+function opcionesVsync() {
+    const bin = FFMPEG;
+    if (!bin) return [];
+    if (_vsyncCache.bin === bin && _vsyncCache.args !== null) return _vsyncCache.args;
+    let resultado = [];
+    for (const candidato of [['-vsync', '0'], ['-fps_mode', 'vfr']]) {
+        try {
+            execFileSync(
+                bin,
+                ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=black:s=32x32:d=0.1', ...candidato, '-f', 'null', '-'],
+                { timeout: 5000, stdio: 'pipe' }
+            );
+            resultado = candidato;
+            break;
+        } catch (e) {
+            // probar el siguiente
+        }
+    }
+    _vsyncCache = { bin, args: resultado };
+    return resultado;
+}
+
 async function probeDuration(filePath) {
+    if (!FFPROBE) return 0;
     const { stdout } = await execFilePromise(
         FFPROBE,
         ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', filePath],
@@ -127,6 +186,7 @@ async function probeDuration(filePath) {
 }
 
 async function tieneAudio(filePath) {
+    if (!FFPROBE) return true; // sin ffprobe se intenta extraer el audio igual
     const { stdout } = await execFilePromise(
         FFPROBE,
         ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', filePath],
@@ -179,7 +239,7 @@ async function webpAnimado(inputPath, outputPath, segundos) {
                 '-loop', '0',
                 '-preset', 'default',
                 '-an',
-                '-vsync', '0',
+                ...opcionesVsync(),
                 '-q:v', String(variante.calidad),
                 '-f', 'webp',
                 outputPath
@@ -208,7 +268,7 @@ async function webpQuieto(inputPath, outputPath, segundos) {
             '-loop', '0',
             '-preset', 'default',
             '-an',
-            '-vsync', '0',
+            ...opcionesVsync(),
             '-f', 'webp',
             outputPath
         ]);
@@ -679,7 +739,7 @@ async function construirYEnviar(client, message, opciones) {
             BotMedia.fromBuffer(oggBuffer, MIME_OPUS, 'audio.ogg'),
             { asVoice: false }
         );
-        await client.sendText(message.from, warn(AVISO_SIN_UNIR));
+        await client.sendText(message.from, warn(AVISO_SIN_UNIR), { quoted: message._raw });
     }
 
     await reaccionar(client, message, '🔊');
@@ -731,10 +791,15 @@ async function processStickerSonidoCommand(client, message) {
     const files = [];
 
     try {
-        if (!FFMPEG || !FFPROBE) {
+        const binarios = resolverBinarios();
+        if (!binarios.ffmpeg) {
             await message.reply(error(
-                'ffmpeg/ffprobe no están instalados en el servidor.\n' +
-                'Instálalos para usar stickers con sonido: *pkg install ffmpeg* (Termux)'
+                'ffmpeg no está instalado en el servidor.\n' +
+                'Instálalo para usar stickers con sonido: *pkg install ffmpeg* (Termux) ' +
+                'o *sudo apt install ffmpeg* (Linux).\n' +
+                'Si ya lo instalaste, ejecuta *node scripts/check-ffmpeg.js* ' +
+                'en la carpeta del bot y envía el resultado.\n' +
+                'No hace falta reiniciar el bot: vuelve a enviar el comando.'
             ));
             return;
         }
@@ -775,7 +840,12 @@ async function processStickerSonidoCommand(client, message) {
 
                 const audioPath = tempFile('ogg');
                 files.push(audioPath);
-                const segundos = await audioAOpus(inputPath, audioPath);
+                let segundos = 0;
+                try {
+                    segundos = await audioAOpus(inputPath, audioPath);
+                } catch (err) {
+                    logger.warn('[STS] No se pudo extraer el audio del video:', err.message);
+                }
 
                 if (segundos > 0) {
                     const oggBuffer = fs.readFileSync(audioPath);
