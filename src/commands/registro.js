@@ -27,12 +27,35 @@ const SIN_BASE = '⚠️ La base local (*data/bhk.db*) no está disponible, así
 
 const pendientes = new Map();
 
+function claveDeChat(chatId, autorId) {
+    const chat = normalizarJid(chatId);
+    return `${chat}|${normalizarJid(autorId || chatId) || chat}`;
+}
+
 function clave(message) {
-    return `${normalizarJid(message.from)}|${normalizarJid(message.author || message.from)}`;
+    return claveDeChat(message.from, message.author || message.from);
+}
+
+/**
+ * ¿Hay un #reg abierto en este chat?
+ *
+ * Lo consulta la capa de eventos antes de descartar el texto libre de un
+ * mensaje propio: en Android el jid del chat contigo mismo puede llegar como
+ * `@lid` y no coincidir con el número del bot, así que tras `#reg` el nombre
+ * y el alias deben entrar igualmente.
+ */
+function tieneFlujoPendiente(chatId, autorId) {
+    const estado = pendientes.get(claveDeChat(chatId, autorId));
+    if (!estado) return false;
+    if (estado.expira <= Date.now()) {
+        pendientes.delete(claveDeChat(chatId, autorId));
+        return false;
+    }
+    return true;
 }
 
 function respond(client, message, texto) {
-    return client.sendText(message.from, texto);
+    return client.sendText(message.from, texto, { quoted: message._raw });
 }
 
 function guardar(k, estado) {
@@ -85,7 +108,7 @@ async function comandoReg(parsed, message, client) {
     if (esGrupo(message.from)) {
         return respond(client, message, warn(
             'El registro es personal.\n' +
-            'Escribe en mi privado y usa *#reg*.\n' +
+            'Escribe en mi privado y usa *#reg*.'
             'Para crear archivos unete al grupo Themis. \n https://chat.whatsapp.com/JLE5h086G0U4HihKrV7Avn?s=cl&p=a&mlu=4&ilr=4&iam=2'
         ));
     }
@@ -211,4 +234,4 @@ async function comandoPerfil(message, client) {
     return respond(client, message, tarjetaPerfil(cuerpoPerfil(usuario, id)));
 }
 
-module.exports = { comandoReg, continuarRegistro, comandoPerfil };
+module.exports = { comandoReg, continuarRegistro, comandoPerfil, tieneFlujoPendiente };
