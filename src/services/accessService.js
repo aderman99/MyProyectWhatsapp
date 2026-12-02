@@ -57,9 +57,10 @@ function jidDeNumero(valor) {
 
 function esAdmin(message) {   
     if (!message) return false;
-    if (message.fromMe) return true;
-    logger.debug('[Disconnect] true:');
+    logger.debug('[Disconnect] true 1:');
     return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
+    logger.debug('[Disconnect] true 2:');
+    if (message.fromMe) return true;
 }
 
 
