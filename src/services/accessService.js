@@ -55,14 +55,9 @@ function jidDeNumero(valor) {
  * Administradores del bot: el propio número (fromMe) o los de OWNER_NUMBER.
  */
 function esAdmin(message) {
-    const participante = metadata.participants.find(
-        p => p.id === sender
-    );
-    
     if (!message) return false;
     if (message.fromMe) return true;
     return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
-    return participante && ["admin", "superadmin"].includes(participante.admin);
 }
 
 /** Un dueño siempre queda activo (una sola escritura por proceso). */
