@@ -102,7 +102,6 @@ function hasMedia(raw) {
     return MEDIA_MESSAGE_TYPES.includes(getContentType(raw.message));
 }
 
-/*
 function toBotMessage(sock, raw, adapter) {
     const key = raw.key || {};
     const chatId = normalizeJid(key.remoteJid);
@@ -137,53 +136,6 @@ function toBotMessage(sock, raw, adapter) {
             );
         }
     };
-}
-*/
-
-function toBotMessage(sock, raw, adapter) {
-    const key = raw.key || {};
-    const chatId = normalizeJid(key.remoteJid);
-    const propio = !!key.fromMe;
-
-    const participantes = [
-        key.participantPn,
-        key.participantAlt,
-        key.participant
-    ]
-        .filter(Boolean)
-        .map(normalizeJid);
-
-    const participanteConNumero = participantes.find((jid) =>
-        jid.endsWith('@c.us') || jid.endsWith('@s.whatsapp.net')
-    );
-
-    const author = propio
-        ? (jidPropio(sock) || chatId)
-        : (participanteConNumero || participantes[0] || chatId);
-    
-    return {
-        body: extractText(raw),
-        from: chatId,
-        author,
-        fromMe: propio,
-        hasMedia: hasMedia(raw),
-        _raw: raw,
-        reply: async (text) => {
-            const enviado = await sock.sendMessage(key.remoteJid, { text }, { quoted: raw });
-            adapter?.recordSent(enviado);
-        },
-        downloadMedia: async () => {
-            const buffer = await downloadMediaMessage(raw, 'buffer', {}, { logger: BAILEYS_LOGGER });
-            const type = getContentType(raw.message);
-            const content = raw.message[type] || {};
-            return BotMedia.fromBuffer(
-                buffer,
-                content.mimetype || 'application/octet-stream',
-                content.fileName || 'media'
-            );
-        }
-    };
-    
 }
     
 function wireEvents(sock, callbacks, adapter) {
