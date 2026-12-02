@@ -55,6 +55,7 @@ function jidDeNumero(valor) {
  * Administradores del bot: el propio número (fromMe) o los de OWNER_NUMBER.
  */
 
+/*
 function esAdmin(message) {
     if (!message){ return false;}
     else if (message.fromMe){
@@ -84,15 +85,14 @@ function esAdmin(message) {
     //console.error(`[HORARIO] No se pudie3: *${soloDigitos(message.author || message.from)}*`);
     return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
 }}
+*/
 
-
-
-/*
-function esAdmin(message) {
-    if (!message) return false;
-    if (message.fromMe) return true;
-
-    const posiblesJids = [
+function esAdmin(id, message) {
+    if (!message){ return false;}
+    else if (message.fromMe){
+        return true;
+    }else{
+        const posiblesJids = [
         message.author,
         message.authorPn,
         message.authorAlt,
@@ -100,14 +100,11 @@ function esAdmin(message) {
         message.participantAlt,
         message.from
     ].filter(Boolean);
-
-    logger.debug('[Disconnect] Motivo:', jid);
-    
-    return posiblesJids.some((jid) =>
-        OWNER_NUMBERS.includes(soloDigitos(jid))
-    );
-}
-*/
+        
+        console.error(`Horario *${soloDigitos(id)}*`);
+    //console.error(`[HORARIO] No se pudie3: *${soloDigitos(message.author || message.from)}*`);
+    return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
+}}
 
 /** Un dueño siempre queda activo (una sola escritura por proceso). */
 async function asegurarOwner(id) {
@@ -150,7 +147,7 @@ async function verificarAcceso(message, parsed = null) {
 
     const chatId = normalizarJid(message.from);
     const autorId = normalizarJid(message.author || message.from);
-    const admin = esAdmin(message);
+    const admin = esAdmin(autorId, message);
 
     if (esGrupo(chatId)) {
         await registrarGrupo(chatId);
