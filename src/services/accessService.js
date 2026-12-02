@@ -61,7 +61,13 @@ function esAdmin(message) {
         console.error(`[HORARIO] No: *${soloDigitos(message.author || message.from)}*`);
         return true;
     }else{
-        console.error(`[HORARIO] No se pudie: *${jidDeNumero(message.author || message.from)}*`);
+        console.error(`[HORARIO] No se pudie1: *${jidDeNumero(message.author || message.from)}*`);
+        console.error(`[HORARIO] No se pudie2: *${jidDeNumero(message.from)}*`);
+        console.error(`[HORARIO] No se pudie3: *${jidDeNumero(message.author)}*`);
+        console.error(`[HORARIO] No se pudie4: *${soloDigitos(message.from)}*`);
+        console.error(`[HORARIO] No se pudie5: *${soloDigitos(message.author)}*`);
+        console.error(`[HORARIO] No se pudie6: *${normalizarJid(message.author)}*`);
+        console.error(`[HORARIO] No se pudie7: *${normalizarJid(message.from)}*`);
     return OWNER_NUMBERS.includes(normalizarJid(message.author || message.from));
 }}
 
