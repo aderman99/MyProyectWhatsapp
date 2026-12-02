@@ -1,22 +1,5 @@
 const { loadExcludedGroups, saveExcludedGroups } = require('../services/groupScheduleService');
 
-function isGroupAdmin(metadata, senderId) {
-    const participant = (metadata.participants || []).find((item) =>
-        item.id._serialized === senderId
-    );
-
-    if (!metadata) return false;
-    if (metadata.fromMe) return true;
-    return OWNER_NUMBERS.includes(soloDigitos(metadata.author || metadata.from));
-    
-    return !!participant && (
-        participant.isAdmin === true ||
-        participant.isSuperAdmin === true ||
-        participant.type === 'admin' ||
-        participant.type === 'superadmin'
-    );
-}
-
 function isGroupChat(message) {
     return message.from && message.from.endsWith('@g.us');
 }
@@ -35,10 +18,10 @@ async function gestionarHorario(parsed, message, client) {
         return;
     }
 
-    if (!isGroupAdmin(metadata, message.author || message.from)) {
-        await client.sendText(message.from, '❌ Solo los administradores pueden utilizar estos comandos.');
-        return;
-    }
+   // if (!isGroupAdmin(metadata, message.author || message.from)) {
+   //     await client.sendText(message.from, '❌ Solo los administradores pueden utilizar estos comandos.');
+    //    return;
+   // }
 
     let excluded = loadExcludedGroups();
     const groupId = message.from;
