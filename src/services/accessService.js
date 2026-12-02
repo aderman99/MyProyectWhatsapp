@@ -57,9 +57,11 @@ function jidDeNumero(valor) {
 
 function esAdmin(message) {
     if (!message) return false;
-    if (message.fromMe) return true;
+    if (message.fromMe){
+        return true;
+    }else{
     return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
-}
+}}
 
 
 
