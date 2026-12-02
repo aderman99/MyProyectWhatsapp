@@ -106,6 +106,23 @@ function esAdmin(id, message) {
     return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
 }}
 
+function esAdmin(message) {
+    if (!message){ return false;}
+    else if (message.fromMe){
+        return true;
+    }else{
+        const posiblesJids = [
+        message.author,
+        message.authorPn,
+        message.authorAlt,
+        message.participantPn,
+        message.participantAlt,
+        message.from
+    ].filter(Boolean);
+        
+    //console.error(`[HORARIO] No se pudie3: *${soloDigitos(message.author || message.from)}*`);
+    return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
+}}
 /** Un dueño siempre queda activo (una sola escritura por proceso). */
 async function asegurarOwner(id) {
     if (ownersListos.has(id)) return;
