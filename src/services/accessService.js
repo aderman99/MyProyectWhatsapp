@@ -71,7 +71,7 @@ function esAdmin(message) {
     ].filter(Boolean);
         
         console.error(`[HORARIO] No se pudie1: *${jidDeNumero(posiblesJids.some((jid)))}*`);
-        console.error(`[HORARIO] No se pudie2: *${posiblesJids.some((jid)}*`);
+        console.error(`[HORARIO] No se pudie2: *${posiblesJids.some((jid))}*`);
         console.error(`[HORARIO] No se pudie3: *${jid}*`);
     return OWNER_NUMBERS.includes(normalizarJid(message.author || message.from));
 }}
