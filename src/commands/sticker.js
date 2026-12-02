@@ -33,39 +33,68 @@ const OUTPUT_VIDEO_SECONDS = 5;             // segundos que se exportan al stick
 const FFMPEG_TIMEOUT_MS = 120000;           // kill de seguridad para ffmpeg
 const DOWNLOAD_TIMEOUT_MS = 60000;          // kill de seguridad para descargas
 
-// ===== Detección de ffmpeg/ffprobe (PATH, FFMPEG_PATH o Termux) =====
+// ===== Detección de ffmpeg/ffprobe (PATH, FFMPEG_PATH, PREFIX o Termux) =====
 
-const FFMPEG_CANDIDATES = [
-    process.env.FFMPEG_PATH,
-    'ffmpeg',
-    '/data/data/com.termux/files/usr/bin/ffmpeg'
-].filter(Boolean);
+const PREFIJO_TERMUX = '/data/data/com.termux/files/usr/bin';
 
-const FFPROBE_CANDIDATES = [
-    process.env.FFPROBE_PATH,
-    'ffprobe',
-    '/data/data/com.termux/files/usr/bin/ffprobe'
-].filter(Boolean);
+function candidatosBinario(nombre, variable) {
+    return [...new Set([
+        process.env[variable],
+        nombre,
+        process.env.PREFIX ? path.join(process.env.PREFIX, 'bin', nombre) : null,
+        `${PREFIJO_TERMUX}/${nombre}`,
+        `/usr/bin/${nombre}`,
+        `/usr/local/bin/${nombre}`
+    ].filter(Boolean))];
+}
 
-function detectBinary(candidates) {
+const FFMPEG_CANDIDATES = candidatosBinario('ffmpeg', 'FFMPEG_PATH');
+const FFPROBE_CANDIDATES = candidatosBinario('ffprobe', 'FFPROBE_PATH');
+
+// Un error por binario: si ffmpeg y ffprobe comparten la variable, el log de
+// "ffmpeg no encontrado" acaba mostrando el fallo de ffprobe y despista.
+const ultimoFallo = { ffmpeg: '', ffprobe: '' };
+
+function detectBinary(candidates, etiqueta) {
     for (const candidate of candidates) {
         try {
             execFileSync(candidate, ['-version'], { timeout: 5000, stdio: 'pipe' });
             return candidate;
-        } catch (e) { /* probar el siguiente */ }
+        } catch (e) {
+            ultimoFallo[etiqueta] = `${candidate}: ${e.code || e.message}`; // probar el siguiente
+        }
     }
     return null;
 }
 
-const FFMPEG = detectBinary(FFMPEG_CANDIDATES);
-const FFPROBE = detectBinary(FFPROBE_CANDIDATES);
+let FFMPEG = detectBinary(FFMPEG_CANDIDATES, 'ffmpeg');
+let FFPROBE = detectBinary(FFPROBE_CANDIDATES, 'ffprobe');
 
-registry.setService(
-    'multimedia',
-    FFMPEG ? 'ok' : 'optional',
-    FFMPEG ? '' : 'ffmpeg no encontrado',
-    !FFMPEG
-);
+function reportarMultimedia() {
+    registry.setService(
+        'multimedia',
+        FFMPEG ? 'ok' : 'optional',
+        FFMPEG ? '' : 'ffmpeg no encontrado',
+        !FFMPEG
+    );
+}
+
+reportarMultimedia();
+
+/** Vuelve a buscar ffmpeg (por si se instaló con el bot arrancado). */
+function ffmpegListo() {
+        if (!FFMPEG) {
+        FFMPEG = detectBinary(FFMPEG_CANDIDATES, 'ffmpeg');
+        if (FFMPEG) reportarMultimedia();
+    }
+    if (!FFMPEG) {
+        logger.warn(
+            `[STICKER] ffmpeg no encontrado | PATH=${process.env.PATH || '(vacío)'} ` +
+            `| último error: ${ultimoFallo.ffmpeg || 'ninguno'}`
+        );
+    }
+    return FFMPEG;
+}
 
 // ===== Utilidades =====
 
@@ -267,6 +296,193 @@ function addExifToWebp(webpBuffer, packname, author) {
 
             offset = dataStart + size + (size % 2);
         }
+
+        const exifChunk = buildExifChunk(packname, author);
+        let result;
+
+        if (vp8xOffset >= 0) {
+            webpBuffer[vp8xOffset + 8] |= 0x08; // flag EXIF del VP8X
+            result = Buffer.concat([webpBuffer, exifChunk]);
+        } else {
+            if (!width || !height) return webpBuffer;
+            const vp8xData = Buffer.alloc(10);
+            vp8xData[0] = 0x08; // solo EXIF
+            vp8xData.writeUIntLE(width - 1, 4, 3);
+            vp8xData.writeUIntLE(height - 1, 7, 3);
+            result = Buffer.concat([
+                webpBuffer.slice(0, 12),
+                buildChunk('VP8X', vp8xData),
+                webpBuffer.slice(12),
+                exifChunk
+            ]);
+        }
+
+        result.writeUInt32LE(result.length - 8, 4); // actualizar tamaño RIFF
+        return result;
+    } catch (err) {
+        logger.warn('[STICKER] No se pudo inyectar el EXIF:', err.message);
+        return webpBuffer;
+    }
+}
+
+// ===== Conversión a WebP =====
+
+const PAD_FILTER = 'scale=512:512:flags=lanczos:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2';
+
+async function convertToStickerWebp(kind, inputPath, outputPath) {
+    if (kind === 'gif') {
+        await runFfmpeg([
+            '-i', inputPath,
+            '-vf', `${PAD_FILTER}:color=#00000000`,
+            '-c:v', 'libwebp',
+            '-lossless', '0',
+            '-q:v', '60',
+            '-compression_level', '6',
+            '-loop', '0',
+            '-preset', 'default',
+            '-an',
+            outputPath
+        ]);
+    } else if (kind === 'video') {
+        await runFfmpeg([
+            '-t', String(OUTPUT_VIDEO_SECONDS),
+            '-i', inputPath,
+            '-vf', `fps=10,${PAD_FILTER}:color=#00000000,format=rgba`,
+            '-c:v', 'libwebp',
+            '-lossless', '0',
+            '-q:v', '50',
+            '-compression_level', '6',
+            '-loop', '0',
+            '-preset', 'default',
+            '-an',
+            outputPath
+        ]);
+    } else {
+        await runFfmpeg([
+            '-i', inputPath,
+            '-vf', PAD_FILTER,
+            '-c:v', 'libwebp',
+            '-lossless', '0',
+            '-q:v', '75',
+            '-compression_level', '6',
+            '-loop', '0',
+            '-preset', 'default',
+            '-an',
+            outputPath
+        ]);
+    }
+}
+
+// ===== Comando =====
+
+const HELP_TEXT =
+    '🖼️ *COMANDO STICKER*\n\n' +
+    'Envía una imagen, GIF o video junto con el comando,\n' +
+    'o responde (etiqueta) un mensaje multimedia con el comando.\n\n' +
+    'Comandos válidos: *.s*, *.st*, *.sticker*\n' +
+    'Uso personalizado: *.st <nombre> <autor>*\n' +
+    'Ejemplo: *.st Gatos Ben*\n\n' +
+    'Si no se especifica, se usará tu nombre y el autor será: *' + DEFAULT_AUTHOR + '*';
+
+async function processStickerCommand(client, message) {
+    const filesToClean = [];
+
+    try {
+        if (!ffmpegListo()) {
+            await message.reply(error(
+                'ffmpeg no está instalado en el servidor.\n' +
+                'Instálalo para usar stickers: *pkg install ffmpeg* (Termux) ' +
+                'o *sudo apt install ffmpeg* (Linux).\n' +
+                'No hace falta reiniciar el bot: vuelve a enviar el comando.'
+            ));
+            return;
+        }
+
+        const parsed = parseCommand(message.body);
+        const argTokens = (parsed?.args || '').trim().split(/\s+/).filter(Boolean);
+        const packname = argTokens[0] || message._raw?.pushName || 'Sticker';
+        const author = argTokens.length > 1 ? argTokens.slice(1).join(' ') : DEFAULT_AUTHOR;
+
+        const source = await resolveSourceMedia(message);
+        if (!source) {
+            await message.reply(HELP_TEXT);
+            return;
+        }
+
+        const kind = classifyMedia(source.mimetype);
+        if (!kind) {
+            await message.reply(error(
+                'El archivo no es compatible.\n' +
+                'Envía una *imagen*, un *GIF* o un *video*.'
+            ));
+            return;
+        }
+
+        if (source.buffer.length > MAX_INPUT_BYTES) {
+            await message.reply(warn(
+                'El archivo es demasiado grande (máximo *16 MB*).\n' +
+                'Envía un archivo más liviano o edítalo antes de convertirlo.'
+            ));
+            return;
+        }
+
+        const inputExt = kind === 'video' ? 'mp4' : kind === 'gif' ? 'gif' : 'jpg';
+        const inputPath = tempFile(inputExt);
+        const outputPath = tempFile('webp');
+        filesToClean.push(inputPath, outputPath);
+        fs.writeFileSync(inputPath, source.buffer);
+
+        if (kind === 'video' && FFPROBE) {
+            let duration = 0;
+            try {
+                duration = await getVideoDuration(inputPath);
+            } catch (err) {
+                logger.warn('[STICKER] No se pudo obtener la duración del video:', err.message);
+            }
+            if (duration > MAX_VIDEO_SECONDS) {
+                await message.reply(error(
+                    `⏰ *VIDEO MUY LARGO*\n\n` +
+                    `Duración máxima: *${MAX_VIDEO_SECONDS} segundos*.\n` +
+                    `Envía un video más corto (se exportarán los primeros ${OUTPUT_VIDEO_SECONDS}s al sticker).`
+                ));
+                return;
+            }
+        }
+
+        if (kind !== 'image') {
+            await message.reply(status(`⏳ *Procesando ${kind === 'gif' ? 'GIF' : 'video'} a sticker...*`));
+        }
+
+        await convertToStickerWebp(kind, inputPath, outputPath);
+
+        let webpBuffer = fs.readFileSync(outputPath);
+        webpBuffer = addExifToWebp(webpBuffer, packname, author);
+
+        const media = BotMedia.fromBuffer(webpBuffer, 'image/webp', 'sticker.webp');
+        await client.sendMedia(message.from, media, { type: 'sticker' });
+
+        logger.info(`[STICKER] Sticker enviado a ${message.from} (${kind}, ${(webpBuffer.length / 1024).toFixed(1)} KB, pack: ${packname} / ${author})`);
+
+    } catch (err) {
+        logger.error('[STICKER] Error al generar el sticker:', err.message);
+        logger.debug('[STICKER] Stack:', err.stack);
+
+        let msg = 'Ocurrió un error al generar el sticker.\nIntenta de nuevo con otro archivo.';
+        if (err.message && err.message.includes('tiempo máximo')) {
+            msg = 'La conversión tardó demasiado y fue cancelada.\nPrueba con un archivo más pequeño o corto.';
+        } else if (err.message && /ENOENT|ffmpeg/i.test(err.message)) {
+            msg = 'ffmpeg no está disponible en el servidor.\nInstálalo con: *pkg install ffmpeg*';
+        }
+
+        await message.reply(error('❌ *ERROR AL GENERAR STICKER*\n\n' + msg));
+    } finally {
+        for (const file of filesToClean) {
+            try { fs.unlinkSync(file); } catch (e) { /* ya no existe */ }
+        }
+    }
+}
+
+module.exports = { processStickerCommand, addExifToWebp, classifyMedia, convertToStickerWebp };   }
 
         const exifChunk = buildExifChunk(packname, author);
         let result;
