@@ -54,7 +54,8 @@ async function gestionarHorario(parsed, message, client) {
     const groupId = message.from;
 
     if (!exigirAdmin(message)) {
-        return respond(client, message, error('Solo el administrador del bot puede usar este comando.'));
+        await client.sendText(message.from, '❌ Solo los administradores pueden utilizar estos comandos.'));
+        return;
     }
 
     if (parsed.command === 'excluirgrupo') {
