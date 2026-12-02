@@ -54,7 +54,7 @@ async function gestionarHorario(parsed, message, client) {
     const groupId = message.from;
 
     if (!exigirAdmin(message)) {
-        await client.sendText(message.from, '❌ Solo los administradores pueden utilizar estos comandos.'));
+        await client.sendText(message.from, '❌ Solo los administradores pueden utilizar estos comandos.');
         return;
     }
 
