@@ -108,7 +108,7 @@ async function comandoReg(parsed, message, client) {
     if (esGrupo(message.from)) {
         return respond(client, message, warn(
             'El registro es personal.\n' +
-            'Escribe en mi privado y usa *#reg*.'
+            'Escribe en mi privado y usa *#reg*.'+
             'Para crear archivos unete al grupo Themis. \n https://chat.whatsapp.com/JLE5h086G0U4HihKrV7Avn?s=cl&p=a&mlu=4&ilr=4&iam=2'
         ));
     }
