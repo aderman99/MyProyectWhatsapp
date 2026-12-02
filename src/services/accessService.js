@@ -70,8 +70,8 @@ function esAdmin(message) {
         message.from
     ].filter(Boolean);
         
-        console.error(`[HORARIO] No se pudie3: *${jid}*`);
-    return OWNER_NUMBERS.includes(normalizarJid(message.author || message.from));
+        console.error(`[HORARIO] No se pudie3: *${OWNER_NUMBERS.includes(soloDigitos(message.author || message.from))}*`);
+    return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
 }}
 
 
