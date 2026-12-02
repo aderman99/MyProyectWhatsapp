@@ -54,14 +54,16 @@ function jidDeNumero(valor) {
 /**
  * Administradores del bot: el propio número (fromMe) o los de OWNER_NUMBER.
  */
-/*
-function esAdmin(message) {
+
+function esAdmin(message) {   
     if (!message) return false;
     if (message.fromMe) return true;
+    logger.debug('[Disconnect] true:');
     return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
 }
-*/
 
+
+/*
 function esAdmin(message) {
     if (!message) return false;
     if (message.fromMe) return true;
@@ -81,6 +83,7 @@ function esAdmin(message) {
         OWNER_NUMBERS.includes(soloDigitos(jid))
     );
 }
+*/
 
 /** Un dueño siempre queda activo (una sola escritura por proceso). */
 async function asegurarOwner(id) {
