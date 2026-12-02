@@ -78,7 +78,7 @@ yt-dlp --version
 
 ```bash
 cd ~
-git clone https://github.com/MyProyectWhatsapp/MyProyectWhatsapp.git
+git clone https://github.com/aderman99/MyProyectWhatsapp/MyProyectWhatsapp.git
 cd MyProyectWhatsapp
 ```
 
