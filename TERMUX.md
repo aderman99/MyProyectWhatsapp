@@ -79,7 +79,7 @@ yt-dlp --version
 ```bash
 cd ~
 git clone https://github.com/MyProyectWhatsapp/MyProyectWhatsapp.git
-cd bhk-whatsapp-bot
+cd MyProyectWhatsapp
 ```
 
 ## 7. Ejecutar el instalador
