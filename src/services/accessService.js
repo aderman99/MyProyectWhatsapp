@@ -75,7 +75,7 @@ function esAdmin(message) {
         message.from
     ].filter(Boolean);
 
-    logger.debug(`[Acceso] Grupo ignorado (no activado): ${OWNER_NUMBERS.includes(soloDigitos(jid)}`);
+    logger.debug(`[Acceso] Grupo ignorado (no activado): ${OWNER_NUMBERS.includes(soloDigitos(jid))}`);
     return posiblesJids.some((jid) =>
         OWNER_NUMBERS.includes(soloDigitos(jid))
     );
