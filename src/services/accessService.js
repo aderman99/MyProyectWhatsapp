@@ -68,8 +68,16 @@ function esAdmin(message) {
         message.participantAlt,
         message.from
     ].filter(Boolean);
-        
-    console.error(`[HORARIO] No se pudie3: *${soloDigitos(message.author || message.from)}*`);
+
+        console.error(*${
+    author: message.author,
+    authorPn: message.authorPn,
+    authorAlt: message.authorAlt,
+    participantPn: message.participantPn,
+    participantAlt: message.participantAlt,
+    from: message.from
+*});
+    //console.error(`[HORARIO] No se pudie3: *${soloDigitos(message.author || message.from)}*`);
     return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
 }}
 
