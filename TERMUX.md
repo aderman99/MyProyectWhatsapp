@@ -82,8 +82,8 @@ yt-dlp --version
 
 ```bash
 cd ~
-git clone https://github.com/BenhackDev/bhk-whatsapp-bot.git
-cd bhk-whatsapp-bot
+git clone https://github.com/aderman99/MyProyectWhatsapp.git
+cd MyProyectWhatsapp
 ```
 
 ## 7. Instalar dependencias npm
@@ -183,7 +183,7 @@ Termux se cierra cuando bloqueas el teléfono o si la app se cierra. Soluciones:
 **Opción B — Ejecutar con `nohup` (fondo):**
 
 ```bash
-cd ~/bhk-whatsapp-bot
+cd ~/MyProyectWhatsapp
 nohup npm start > bot.log 2>&1 &
 ```
 
@@ -208,7 +208,7 @@ npm start
 ## 11. Actualizar el bot
 
 ```bash
-cd ~/bhk-whatsapp-bot
+cd ~/MyProyectWhatsapp
 git pull origin main
 npm install
 npm start
@@ -217,7 +217,7 @@ npm start
 **Si tras actualizar el bot sigue iniciando con la versión vieja** (errores de Chrome/Chromium o `whatsapp-web.js`), fuerza la actualización con limpieza total:
 
 ```bash
-cd ~/bhk-whatsapp-bot
+cd ~/MyProyectWhatsapp
 git reset --hard origin/main
 rm -rf node_modules package-lock.json
 npm install
@@ -247,7 +247,7 @@ npm start
 **¿Error raro?** Revisa el log completo:
 
 ```bash
-cd ~/bhk-whatsapp-bot
+cd ~/MyProyectWhatsapp
 npm start 2>&1 | tee error.log
 ```
 
