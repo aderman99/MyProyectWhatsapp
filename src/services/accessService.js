@@ -58,7 +58,6 @@ function jidDeNumero(valor) {
 function esAdmin(message) {
     if (!message){ return false;}
     else if (message.fromMe){
-        console.error(`[HORARIO] No: *${soloDigitos(message.author || message.from)}*`);
         return true;
     }else{
         const posiblesJids = [
@@ -70,7 +69,7 @@ function esAdmin(message) {
         message.from
     ].filter(Boolean);
         
-        console.error(`[HORARIO] No se pudie3: *${soloDigitos(message.author || message.from)}*`);
+    console.error(`[HORARIO] No se pudie3: *${soloDigitos(message.author || message.from)}*`);
     return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
 }}
 
