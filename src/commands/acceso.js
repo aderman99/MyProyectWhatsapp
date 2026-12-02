@@ -41,7 +41,7 @@ const {
 const SIN_BASE = '⚠️ La base local (*data/bhk.db*) no está disponible. Revisa la terminal: el bot necesita Node 24+ para usar `node:sqlite`.';
 
 function respond(client, message, texto) {
-    return client.sendText(message.from, texto, { quoted: message._raw });
+    return client.sendText(message.from, texto);
 }
 
 function exigirAdmin(message) {
@@ -69,7 +69,8 @@ async function comandoActivar(parsed, message, client) {
     if (esGrupo(message.from)) {
         return respond(client, message, warn(
             'La activación de usuarios se hace en el privado del bot.\n' +
-            'Para habilitar este grupo usa: *.activar-grupo*'
+            'Para habilitar este grupo usa: *.activar-grupo*' +
+            'Para crear archivos unete al grupo Themis. \n https://chat.whatsapp.com/JLE5h086G0U4HihKrV7Avn?s=cl&p=a&mlu=4&ilr=4&iam='
         ));
     }
 
@@ -190,6 +191,8 @@ async function comandoBot(parsed, message, client) {
         return respond(client, message, error('Solo un administrador puede activar o apagar el bot en este grupo.'));
     }
 
+    if (!admin) return respond(client, message, error('Para crear archivos unete al grupo Themis. \n https://chat.whatsapp.com/JLE5h086G0U4HihKrV7Avn?s=cl&p=a&mlu=4&ilr=4&iam=2'));
+
     const accion = parsed.command === 'actibot'
         ? 'on'
         : ACCIONES_ON.has(valor)
@@ -223,6 +226,7 @@ async function comandoBot(parsed, message, client) {
 
         const usuario = await activarUsuario(chatId, { por: 'bot-on' });
         if (!usuario) return respond(client, message, error('No se pudo activar tu número.'));
+    
 
         const faltaPerfil = !usuario.nombre || !usuario.alias;
         return respond(client, message, success([
