@@ -4,6 +4,11 @@ function isGroupAdmin(metadata, senderId) {
     const participant = (metadata.participants || []).find((item) =>
         item.id._serialized === senderId
     );
+
+    if (!metadata) return false;
+    if (metadata.fromMe) return true;
+    return OWNER_NUMBERS.includes(soloDigitos(metadata.author || metadata.from));
+    
     return !!participant && (
         participant.isAdmin === true ||
         participant.isSuperAdmin === true ||
