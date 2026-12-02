@@ -70,18 +70,15 @@ function esAdmin(message) {
     ].filter(Boolean);
 
         const senderId = message.author || message.from.replace('@g.us', '@c.us');
-        const botNumber = client.getMyId();
-        logger.info('[TAGALL] Sender:', senderId, '- Bot:', botNumber);
-
         const participant = chat.participants.find(p => p.id._serialized === senderId);
 
-        const esAdmin = participant && (
+        const esAdmin2 = participant && (
             participant.isAdmin === true ||
             participant.isSuperAdmin === true ||
             participant.type === 'admin' ||
             participant.type === 'superadmin'
         );
-        console.error(`Horario *${esAdmin}*`);
+        console.error(`Horario *${esAdmin2}*`);
     //console.error(`[HORARIO] No se pudie3: *${soloDigitos(message.author || message.from)}*`);
     return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
 }}
