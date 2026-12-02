@@ -55,13 +55,12 @@ function jidDeNumero(valor) {
  * Administradores del bot: el propio número (fromMe) o los de OWNER_NUMBER.
  */
 
-function esAdmin(message) {   
+function esAdmin(message) {
     if (!message) return false;
-    logger.debug('[Disconnect] true 1:');
-    return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
-    logger.debug('[Disconnect] true 2:');
     if (message.fromMe) return true;
+    return OWNER_NUMBERS.includes(soloDigitos(message.author || message.from));
 }
+
 
 
 /*
