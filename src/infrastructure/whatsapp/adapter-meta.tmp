@@ -1,0 +1,12 @@
+    async getGroupMetadata(chatId) {
+        const metadata = await this.sock.groupMetadata(toBaileysJid(chatId));
+        return {
+            subject: metadata.subject || null,
+            participants: (metadata.participants || []).map((p) => ({
+                id: { _serialized: normalizeJid(p.id) },
+                isAdmin: p.admin === 'admin',
+                isSuperAdmin: p.admin === 'superadmin',
+                type: p.admin || null
+            }))
+        };
+    }
