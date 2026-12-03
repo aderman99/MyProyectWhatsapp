@@ -25,43 +25,62 @@ async function applySchedule(client) {
 
     const excluded = loadExcludedGroups();
     let failed = false;
-    
-    for (const [groupId] of Object.entries(participating || {})) {
-        if (excluded.includes(groupId)) continue;
-        try {
-            await sock.groupSettingUpdate(
-    groupId,
-    mode === 'restricted' ? 'announcement' : 'not_announcement'
-);
-    
+
+for (const [groupId] of Object.entries(participating || {})) {
+    if (excluded.includes(groupId)) continue;
+
+    try {
+        await sock.groupSettingUpdate(
+            groupId,
+            mode === 'restricted'
+                ? 'announcement'
+                : 'not_announcement'
+        );
+    } catch (error) {
+        failed = true;
+        console.error(
+            `[HORARIO] No se pudo cambiar ${groupId}:`,
+            error.message
+        );
+        continue;
+    }
+
+    let grupo;
+
     if (mode === 'restricted') {
-    const grupo = await desactivarGrupo(groupId, { por: 'horario' });
+        grupo = await desactivarGrupo(groupId, { por: 'horario' });
 
-    if (!grupo) {
-        console.warn(`[HORARIO] No se pudo desactivar ${groupId} en la base local.`);
-    }
-} else {
-    const grupo = await activarGrupo(groupId, { por: 'horario' });
-
-    if (!grupo) {
-        console.warn(`[HORARIO] No se pudo activar ${groupId} en la base local.`);
-    }
-    }
-            
-await client.sendText(
-    groupId,
-    mode === 'restricted'
-        ? '🔒 El grupo fue restringido automáticamente.'
-        : '🔓 El grupo fue abierto automáticamente.'
-);
-        } catch (error) {
+        if (!grupo) {
             failed = true;
-            console.error(
-                `[HORARIO] No se pudo cambiar ${groupId}:`,
-                error.message
+            console.warn(
+                `[HORARIO] No se pudo desactivar ${groupId} en la base local.`
+            );
+        }
+    } else {
+        grupo = await activarGrupo(groupId, { por: 'horario' });
+
+        if (!grupo) {
+            failed = true;
+            console.warn(
+                `[HORARIO] No se pudo activar ${groupId} en la base local.`
             );
         }
     }
+
+    try {
+        await client.sendText(
+            groupId,
+            mode === 'restricted'
+                ? '🔒 El grupo fue restringido automáticamente.'
+                : '🔓 El grupo fue abierto automáticamente.'
+        );
+    } catch (error) {
+        console.warn(
+            `[HORARIO] No se pudo enviar el aviso a ${groupId}:`,
+            error.message
+        );
+    }
+}
     
     // Si algún grupo falló, permite reintentar en el siguiente minuto.
     if (!failed) {
