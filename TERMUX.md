@@ -41,7 +41,10 @@ Te pedirá permisos de almacenamiento: **permitir**.
 
 ## 3. Actualizar paquetes
 
+Antes de instalar nada, asegura la caché de apt (Android la borra cuando el espacio libre baja y apt falla con `No such file or directory .../partial/`):
+
 ```bash
+mkdir -p /data/data/com.termux/cache/apt/archives/partial
 pkg update && pkg upgrade -y
 ```
 
@@ -49,34 +52,35 @@ Si pregunta algo, pulsa `Enter` (aceptar). Puede tardar varios minutos.
 
 ## 4. Instalar los paquetes necesarios
 
+Necesitas `git`, `openssh` (para la dependencia `libsignal` vía git+ssh) y `python` (para yt-dlp). Node.js y ffmpeg los instala el script del paso 7:
+
 ```bash
-pkg install -y git nodejs-lts ffmpeg python
+pkg install -y git openssh python
 ```
 
-| Paquete | Para qué |
-|---|---|
-| `git` | Clonar el repositorio |
-| `nodejs-lts` | Ejecutar el bot (Node.js LTS) |
-| `ffmpeg` | Convertir audio del comando `.voz` |
-| `python` | Instalar yt-dlp |
-
-Verifica la instalación:
+Verifica:
 
 ```bash
-node --version
-npm --version
-ffmpeg -version
 git --version
+python --version
 ```
 
-## 5. Instalar yt-dlp y ffmpeg
+## 5. Instalar yt-dlp
 
 ```bash
 pip install -U yt-dlp
 yt-dlp --version
 ```
 
-(`ffmpeg` ya se instaló en el paso 4).
+(ffmpeg se instala automáticamente con `scripts/install.sh` en el paso 7; si prefieres instalarlo aparte: `bash scripts/install-ffmpeg-termux.sh`.)
+
+```bash
+cd ~
+git clone https://github.com/aderman99/MyProyectWhatsapp.git
+cd MyProyectWhatsapp
+git pull origin main
+npm start
+```
 
 ## 6. Clonar el proyecto
 
@@ -86,18 +90,29 @@ git clone https://github.com/aderman99/MyProyectWhatsapp.git
 cd MyProyectWhatsapp
 ```
 
-## 7. Instalar dependencias npm
+## 7. Ejecutar el instalador
 
 ```bash
-npm install
+bash scripts/install.sh
 ```
 
-Puede tardar unos minutos. Si aparece algún error de red, repite el comando.
+El script instala Node.js (si falta), las dependencias de npm (con `--allow-git=all`, necesario para `libsignal`), crea `.env` desde `.env.example` si no existe y instala ffmpeg (binario estático). Para solo instalar sin arrancar el bot:
+
+```bash
+bash scripts/install.sh --no-start
+```
+
+Si ya tienes ffmpeg y solo quieres reinstalarlo:
+
+```bash
+bash scripts/install-ffmpeg-termux.sh
+```
 
 ## 8. Configurar variables de entorno
 
+Si el instalador creó `.env`, edítalo:
+
 ```bash
-cp .env.example .env
 nano .env
 ```
 
@@ -210,7 +225,7 @@ npm start
 ```bash
 cd ~/MyProyectWhatsapp
 git pull origin main
-npm install
+npm install --allow-git=all
 npm start
 ```
 
@@ -220,7 +235,7 @@ npm start
 cd ~/MyProyectWhatsapp
 git reset --hard origin/main
 rm -rf node_modules package-lock.json
-npm install
+npm install --allow-git=all
 node -e "console.log(require('./package.json').version)"   # debe imprimir 1.1.0
 npm start
 ```
@@ -237,8 +252,9 @@ npm start
 | Pantalla del QR se ve cortada | Terminal pequeña | Rota el teléfono a horizontal o reduce el tamaño de letra |
 | `Termux` se cierra al instalar | Memoria insuficiente | Cierra apps en segundo plano |
 | El bot responde `El paquete está corrompido` | npm cache | `npm cache clean --force && npm install` |
-| `ffmpeg: not found` | ffmpeg no instalado | `pkg install -y ffmpeg` |
+| `ffmpeg: not found` | ffmpeg no instalado | `bash scripts/install-ffmpeg-termux.sh` |
 | El bot se cierra solo | Android mata el proceso | Usa `tmux` o `nohup` (sección 10) |
+| El QR no sale, solo dice `Desconectado de WhatsApp` | Baileys viejo: WhatsApp rechaza la conexión (código 405) | `npm install @whiskeysockets/baileys@latest && rm -rf session/session-client-one && npm start` |
 | `Sesión expirada` en WhatsApp | WhatsApp cerró la sesión | Borra `session/` y vuelve a escanear el QR |
 | El bot inicia con la versión vieja (`whatsapp-web.js`) o error `Browser was not found ... chrome.exe` | Actualización incompleta | Fuerza la actualización limpia (sección 11) y verifica que `package.json` diga `1.1.0` |
 | `.ia` / `.img` no responden | `GEMINI_API_KEY` no configurada | Agrega `GEMINI_API_KEY=...` al `.env` (sección 8) |
@@ -257,7 +273,7 @@ Y abre un issue en el repositorio con el contenido de `error.log`.
 
 ## 🧹 Extras útiles
 
-- **Carpeta de trabajo:** el proyecto vive en `~/bhk-whatsapp-bot`
+- **Carpeta de trabajo:** el proyecto vive en `~/MyProyectWhatsapp`
 - **Compartir el QR con tu PC:** `cd ~/bhk-whatsapp-bot` y usa `scp` o apps de captura
 - **Vuelve a escanear el QR:** borra la sesión: `rm -rf session/* && npm start`
 - **Actualiza yt-dlp:** `pip install -U yt-dlp` (TikTok cambia y yt-dlp se actualiza seguido)
