@@ -40,17 +40,17 @@ await client.sendText(
         ? '🔒 El grupo fue restringido automáticamente.'
         : '🔓 El grupo fue abierto automáticamente.'
 );
-
-    if(lastMode == restricted){
-    const parsed = parseCommand(message.body);
-    comandoDesactivarGrupo(parsed, message, client);
-    }
         } catch (error) {
             console.error(`[HORARIO] No se pudo cambiar ${groupId}:`, error.message);
         }
     }
     
     // Si algún grupo falló, permite reintentar en el siguiente minuto.
+    if(lastMode == restricted){
+    const parsed = parseCommand(message.body);
+    comandoDesactivarGrupo(parsed, message, client);
+    }
+    
     if (!failed) {
         lastMode = mode;
     }
