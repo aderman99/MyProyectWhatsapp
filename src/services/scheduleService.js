@@ -8,6 +8,46 @@ function desiredMode(hour = new Date().getHours()) {
     return hour < 8 ? 'restricted' : 'open';
 }
 
+async function esBotAdmin(client, groupId) {
+    const sock = client.getSocket();
+
+    if (!sock || typeof sock.groupMetadata !== 'function') {
+        return false;
+    }
+
+    try {
+        const metadata = await sock.groupMetadata(groupId);
+
+        const botJids = [
+            sock.user?.id,
+            sock.user?.lid
+        ]
+            .filter(Boolean)
+            .map((jid) => jid.split(':')[0]);
+
+        const participante = metadata.participants?.find((participant) => {
+            const participantJids = [
+                participant.id,
+                participant.phoneNumber,
+                participant.pn
+            ]
+                .filter(Boolean)
+                .map((jid) => jid.split(':')[0]);
+
+            return participantJids.some((jid) => botJids.includes(jid));
+        });
+
+        return participante?.admin === 'admin'
+            || participante?.admin === 'superadmin';
+    } catch (error) {
+        console.warn(
+            `[HORARIO] No se pudieron obtener los administradores de ${groupId}:`,
+            error.message
+        );
+        return false;
+    }
+}
+
 async function applySchedule(client) {
     const mode = desiredMode();
     if (mode === lastMode) return;
@@ -28,6 +68,16 @@ async function applySchedule(client) {
 
 for (const [groupId] of Object.entries(participating || {})) {
     if (excluded.includes(groupId)) continue;
+
+    const botEsAdmin = await esBotAdmin(client, groupId);
+
+    if (!botEsAdmin) {
+        failed = true;
+        console.warn(
+            `[HORARIO] El bot no es administrador de ${groupId}; se omitió.`
+        );
+        continue;
+    }
 
     try {
         await sock.groupSettingUpdate(
