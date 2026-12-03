@@ -35,7 +35,6 @@ async function applySchedule(client) {
 );
     
     if (mode === 'restricted') {
-    if (mode === 'restricted') {
     const grupo = await desactivarGrupo(groupId, { por: 'horario' });
 
     if (!grupo) {
