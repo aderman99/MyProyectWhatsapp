@@ -52,6 +52,8 @@ async function dispatchCommand(parsed, message, client) {
         case 'perfil': await comandoPerfil(message, client); break;
         case 'status':
         case 'diagnostico': await showStatus(client, message); break;
+        case 'cerrargrupo':
+        case 'abrirgrupo':
         case 'excluirgrupo':
         case 'incluirgrupo':
         case 'listarexcluidos':
