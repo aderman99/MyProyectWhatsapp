@@ -41,7 +41,7 @@ await client.sendText(
         : '🔓 El grupo fue abierto automáticamente.'
 );
 
-           if(lastMode = not_announcement){
+    if(lastMode == not_announcement){
     const parsed = parseCommand(message.body);
     comandoDesactivarGrupo(parsed, message, client);
     }
