@@ -23,6 +23,9 @@ async function applySchedule(client) {
     }
 
     const excluded = loadExcludedGroups();
+    let changed = false;
+    let failed = false;
+    
     for (const [groupId] of Object.entries(participating || {})) {
         if (excluded.includes(groupId)) continue;
         try {
@@ -46,7 +49,11 @@ await client.sendText(
             console.error(`[HORARIO] No se pudo cambiar ${groupId}:`, error.message);
         }
     }
-    lastMode = mode;
+    
+    // Si algún grupo falló, permite reintentar en el siguiente minuto.
+    if (!failed) {
+        lastMode = mode;
+    }
 }
 
 function startGroupSchedule(client) {
