@@ -51,7 +51,6 @@ for (const [groupId] of Object.entries(participating || {})) {
         grupo = await desactivarGrupo(groupId, { por: 'horario' });
 
         if (!grupo) {
-            failed = true;
             console.warn(
                 `[HORARIO] No se pudo desactivar ${groupId} en la base local.`
             );
@@ -60,7 +59,6 @@ for (const [groupId] of Object.entries(participating || {})) {
         grupo = await activarGrupo(groupId, { por: 'horario' });
 
         if (!grupo) {
-            failed = true;
             console.warn(
                 `[HORARIO] No se pudo activar ${groupId} en la base local.`
             );
