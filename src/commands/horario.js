@@ -52,6 +52,7 @@ async function gestionarHorario(parsed, message, client) {
 
     let excluded = loadExcludedGroups();
     const groupId = message.from;
+    const mode = desiredMode();
 
     if (!exigirAdmin(message)) {
         await client.sendText(message.from, '❌ Solo los administradores pueden utilizar estos comandos.');
@@ -65,6 +66,13 @@ async function gestionarHorario(parsed, message, client) {
         await client.sendText(groupId, '❌ No se pudo acceder al grupo.');
         return;
     }
+        grupo = await desactivarGrupo(groupId, { por: 'horario' });
+
+        if (!grupo) {
+            console.warn(
+                `[HORARIO] No se pudo desactivar ${groupId} en la base local.`
+            );
+        }
 
     try {
         await sock.groupSettingUpdate(groupId, 'announcement');
@@ -77,25 +85,6 @@ async function gestionarHorario(parsed, message, client) {
     }
     return;
     }
-        
-const mode = desiredMode();
-if (mode === 'restricted') {
-        grupo = await desactivarGrupo(groupId, { por: 'horario' });
-
-        if (!grupo) {
-            console.warn(
-                `[HORARIO] No se pudo desactivar ${groupId} en la base local.`
-            );
-        }
-    } else {
-        grupo = await activarGrupo(groupId, { por: 'horario' });
-
-        if (!grupo) {
-            console.warn(
-                `[HORARIO] No se pudo activar ${groupId} en la base local.`
-            );
-        }
-}
     
 if (parsed.command === 'abrirgrupo') {
     const sock = client.getSocket();
@@ -104,6 +93,14 @@ if (parsed.command === 'abrirgrupo') {
         await client.sendText(groupId, '❌ No se pudo acceder al grupo.');
         return;
     }
+
+    grupo = await activarGrupo(groupId, { por: 'horario' });
+
+        if (!grupo) {
+            console.warn(
+                `[HORARIO] No se pudo activar ${groupId} en la base local.`
+            );
+        }
 
     try {
         await sock.groupSettingUpdate(groupId, 'not_announcement');
