@@ -1,5 +1,5 @@
 const { loadExcludedGroups } = require('../services/groupScheduleService');
-const { comandoDesactivarGrupo } = require('../commands/groupScheduleService');
+const { comandoDesactivarGrupo } = require('../commands/acceso');
 
 let timer = null;
 let lastMode = null;
