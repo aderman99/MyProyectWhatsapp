@@ -35,6 +35,15 @@ async function applySchedule(client) {
         }
     }
     lastMode = mode;
+
+    const hour = new Date().getHours();
+        await client.sendText(groupId,
+            '⏰ CONTROL AUTOMÁTICO DE GRUPOS\n\n' +
+            '🌙 Apagado: 00:00\n' +
+            '☀️ Encendido: 08:00\n\n' +
+            `📌 Grupos excluidos: ${excluded.length}\n` +
+            `🔄 Estado horario: ${hour < 8 ? 'GRUPOS RESTRINGIDOS' : 'GRUPOS ABIERTOS'}`
+        );
 }
 
 function startGroupSchedule(client) {
