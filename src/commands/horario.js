@@ -76,8 +76,27 @@ async function gestionarHorario(parsed, message, client) {
         await client.sendText(groupId, '❌ No se pudo cerrar el grupo.');
     }
     return;
-}
+    }
+        
+const mode = desiredMode();
+if (mode === 'restricted') {
+        grupo = await desactivarGrupo(groupId, { por: 'horario' });
 
+        if (!grupo) {
+            console.warn(
+                `[HORARIO] No se pudo desactivar ${groupId} en la base local.`
+            );
+        }
+    } else {
+        grupo = await activarGrupo(groupId, { por: 'horario' });
+
+        if (!grupo) {
+            console.warn(
+                `[HORARIO] No se pudo activar ${groupId} en la base local.`
+            );
+        }
+}
+    
 if (parsed.command === 'abrirgrupo') {
     const sock = client.getSocket();
 
