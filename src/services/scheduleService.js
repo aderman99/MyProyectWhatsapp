@@ -1,4 +1,5 @@
 const { loadExcludedGroups } = require('../services/groupScheduleService');
+const { desactivarGrupo } = require('./groupService');
 
 let timer = null;
 let lastMode = null;
@@ -32,7 +33,16 @@ async function applySchedule(client) {
     groupId,
     mode === 'restricted' ? 'announcement' : 'not_announcement'
 );
+    
+    if (mode === 'restricted') {
+    const grupo = await desactivarGrupo(groupId, { por: 'horario' });
 
+    if (!grupo) {
+        console.warn(`[HORARIO] El grupo ${groupId} no está registrado en la base local.`);
+    }
+            }
+
+            
 await client.sendText(
     groupId,
     mode === 'restricted'
