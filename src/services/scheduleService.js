@@ -36,7 +36,12 @@ async function applySchedule(client) {
     }
     lastMode = mode;
 
+    if(lastMode = not_announcement){
+    const parsed = parseCommand(message.body);
     comandoDesactivarGrupo(parsed, message, client);
+    }else{
+
+    }
 
     const hour = new Date().getHours();
         await client.sendText(groupId,
