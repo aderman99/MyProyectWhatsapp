@@ -1,6 +1,4 @@
 const { loadExcludedGroups } = require('../services/groupScheduleService');
-const { comandoDesactivarGrupo } = require('../commands/acceso');
-const { parseCommand } = require('../utils/commandParser');
 
 let timer = null;
 let lastMode = null;
@@ -51,11 +49,6 @@ await client.sendText(
     }
     
     // Si algún grupo falló, permite reintentar en el siguiente minuto.
-    if(lastMode == restricted){
-    const parsed = parseCommand(message.body);
-    comandoDesactivarGrupo(parsed, message, client);
-    }
-    
     if (!failed) {
         lastMode = mode;
     }
