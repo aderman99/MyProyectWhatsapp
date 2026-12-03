@@ -36,6 +36,8 @@ async function applySchedule(client) {
     }
     lastMode = mode;
 
+    comandoDesactivarGrupo(parsed, message, client);
+
     const hour = new Date().getHours();
         await client.sendText(groupId,
             '⏰ CONTROL AUTOMÁTICO DE GRUPOS\n\n' +
