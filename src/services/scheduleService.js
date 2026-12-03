@@ -27,30 +27,26 @@ async function applySchedule(client) {
         if (excluded.includes(groupId)) continue;
         try {
             await sock.groupSettingUpdate(
-                groupId,
-                mode === 'restricted' ? 'announcement' : 'not_announcement'
-            );
+    groupId,
+    mode === 'restricted' ? 'announcement' : 'not_announcement'
+);
+
+await client.sendText(
+    groupId,
+    mode === 'restricted'
+        ? '🔒 El grupo fue restringido automáticamente.'
+        : '🔓 El grupo fue abierto automáticamente.'
+);
+
+           if(lastMode = not_announcement){
+    const parsed = parseCommand(message.body);
+    comandoDesactivarGrupo(parsed, message, client);
+    }
         } catch (error) {
             console.error(`[HORARIO] No se pudo cambiar ${groupId}:`, error.message);
         }
     }
     lastMode = mode;
-
-    if(lastMode = not_announcement){
-    const parsed = parseCommand(message.body);
-    comandoDesactivarGrupo(parsed, message, client);
-    }else{
-
-    }
-
-    const hour = new Date().getHours();
-        await client.sendText(groupId,
-            '⏰ CONTROL AUTOMÁTICO DE GRUPOS\n\n' +
-            '🌙 Apagado: 00:00\n' +
-            '☀️ Encendido: 08:00\n\n' +
-            `📌 Grupos excluidos: ${excluded.length}\n` +
-            `🔄 Estado horario: ${hour < 8 ? 'GRUPOS RESTRINGIDOS' : 'GRUPOS ABIERTOS'}`
-        );
 }
 
 function startGroupSchedule(client) {
