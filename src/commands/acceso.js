@@ -347,4 +347,4 @@ async function gestionarAcceso(parsed, message, client) {
     }
 }
 
-module.exports = { gestionarAcceso };
+module.exports = { gestionarAcceso,comandoDesactivar };
