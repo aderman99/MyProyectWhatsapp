@@ -58,6 +58,46 @@ async function gestionarHorario(parsed, message, client) {
         return;
     }
 
+    if (parsed.command === 'cerrargrupo') {
+    const sock = client.getSocket();
+
+    if (!sock || typeof sock.groupSettingUpdate !== 'function') {
+        await client.sendText(groupId, '❌ No se pudo acceder al grupo.');
+        return;
+    }
+
+    try {
+        await sock.groupSettingUpdate(groupId, 'announcement');
+        await client.sendText(
+            groupId,
+            `🔒 El grupo "${metadata.subject || groupId}" ha sido cerrado manualmente.`
+        );
+    } catch (error) {
+        await client.sendText(groupId, '❌ No se pudo cerrar el grupo.');
+    }
+    return;
+}
+
+if (parsed.command === 'abrirgrupo') {
+    const sock = client.getSocket();
+
+    if (!sock || typeof sock.groupSettingUpdate !== 'function') {
+        await client.sendText(groupId, '❌ No se pudo acceder al grupo.');
+        return;
+    }
+
+    try {
+        await sock.groupSettingUpdate(groupId, 'not_announcement');
+        await client.sendText(
+            groupId,
+            `🔓 El grupo "${metadata.subject || groupId}" ha sido abierto manualmente.`
+        );
+    } catch (error) {
+        await client.sendText(groupId, '❌ No se pudo abrir el grupo.');
+    }
+    return;
+}
+
     if (parsed.command === 'excluirgrupo') {
         excluded = saveExcludedGroups([...excluded, groupId]);
         await client.sendText(groupId,
