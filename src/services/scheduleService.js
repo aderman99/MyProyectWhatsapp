@@ -24,7 +24,6 @@ async function applySchedule(client) {
     }
 
     const excluded = loadExcludedGroups();
-    let changed = false;
     let failed = false;
     
     for (const [groupId] of Object.entries(participating || {})) {
@@ -42,7 +41,11 @@ await client.sendText(
         : '🔓 El grupo fue abierto automáticamente.'
 );
         } catch (error) {
-            console.error(`[HORARIO] No se pudo cambiar ${groupId}:`, error.message);
+            failed = true;
+            console.error(
+                `[HORARIO] No se pudo cambiar ${groupId}:`,
+                error.message
+            );
         }
     }
     
