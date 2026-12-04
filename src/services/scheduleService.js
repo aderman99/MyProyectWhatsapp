@@ -108,6 +108,7 @@ for (const [groupId] of Object.entries(participating || {})) {
         );
         continue;
     }
+    /*
 
     try {
         await client.sendText(
@@ -121,7 +122,7 @@ for (const [groupId] of Object.entries(participating || {})) {
             `[HORARIO] No se pudo enviar el aviso a ${groupId}:`,
             error.message
         );
-    }
+    } */
 
     let grupo;
 
