@@ -36,9 +36,14 @@ async function esBotAdmin(client, groupId) {
 
             return participantJids.some((jid) => botJids.includes(jid));
         });
+      //  const participant = chat.participants.find(p => p.id._serialized === senderId);
+            const esAdmin = participante && (
+            participante?.isAdmin === true ||
+            participante?.isSuperAdmin === true ||
+            participante?.type === 'admin' ||
+            participante?.type === 'superadmin');
 
-        return participante?.admin === 'admin'
-            || participante?.admin === 'superadmin';
+        return esAdmin;
     } catch (error) {
         console.warn(
             `[HORARIO] No se pudieron obtener los administradores de ${groupId}:`,
