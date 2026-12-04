@@ -52,7 +52,6 @@ async function gestionarHorario(parsed, message, client) {
 
     let excluded = loadExcludedGroups();
     const groupId = message.from;
-    const mode = desiredMode();
 
     if (!exigirAdmin(message)) {
         await client.sendText(message.from, '❌ Solo los administradores pueden utilizar estos comandos.');
@@ -66,7 +65,7 @@ async function gestionarHorario(parsed, message, client) {
         await client.sendText(groupId, '❌ No se pudo acceder al grupo.');
         return;
     }
-        grupo = await desactivarGrupo(groupId, { por: 'horario' });
+        const grupo = await desactivarGrupo(groupId, { por: 'horario' });
 
         if (!grupo) {
             console.warn(
@@ -94,7 +93,7 @@ if (parsed.command === 'abrirgrupo') {
         return;
     }
 
-    grupo = await activarGrupo(groupId, { por: 'horario' });
+    const grupo = await activarGrupo(groupId, { por: 'horario' });
 
         if (!grupo) {
             console.warn(
