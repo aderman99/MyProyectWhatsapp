@@ -18,13 +18,13 @@ const { getUserById } = require('../services/userService');
 
 const HEAVY_COMMANDS = new Set([
     'ia', 'img', 'editar', 'editar-ia', 'edit', 'img-ia', 'voz',
-    'tiktok', 'tk', 'yt', 's', 'st', 'sticker', 'sts', 'sta', 'stickersonido'
+    'tiktok', 'tk', 'yt', 's', 'st', 'sticker', 'sts', 'sta', 'stickersonido', 'contexto'
 ]);
 
 const PROFILE_REQUIRED_COMMANDS = new Set([
     'tiktok', 'tk', 'yt', 'voz',
     's', 'st', 'sticker',
-    'sts', 'sta', 'stickersonido'
+    'sts', 'sta', 'stickersonido','contexto'
 ]);
 
 async function dispatchCommand(parsed, message, client) {
@@ -73,6 +73,12 @@ async function dispatchCommand(parsed, message, client) {
         case 'usuarios':
         case 'grupos':
         case 'acceso': await gestionarAcceso(parsed, message, client); break;
+        case 'contexto':
+    await client.sendText(
+        message.from,
+        'Espera, pediste contexto? Te la meto sin pretexto, así no estés dispuesto, pero tal vez alguna vez te lo has propuesto, y te seré honesto te haré el favor y te lo presto, tan fuerte que tal vez me den arresto, ya no aguantas ni el sexto, así que lo dejamos pospuesto,'
+    );
+    break;
         default:
             if (parsed.prefix === '#') return;
             await client.sendText(message.from, error(
