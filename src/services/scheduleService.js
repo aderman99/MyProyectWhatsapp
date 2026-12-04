@@ -87,7 +87,7 @@ for (const [groupId] of Object.entries(participating || {})) {
     const botEsAdmin = await esBotAdmin(client, groupId);
 
     if (!botEsAdmin) {
-        failed = false;
+
         console.warn(
             `[HORARIO] El bot no es administrador de ${groupId}; se omitió.`
         );
@@ -102,34 +102,11 @@ for (const [groupId] of Object.entries(participating || {})) {
                 : 'not_announcement'
         );
     } catch (error) {
-        failed = false;
         console.error(
             `[HORARIO] No se pudo cambiar ${groupId}:`,
             error.message
         );
         continue;
-    }
-
-    let grupo;
-
-    if (mode === 'restricted') {
-        grupo = await desactivarGrupo(groupId, { por: 'horario' });
-        failed = false;
-
-        if (!grupo) {
-            console.warn(
-                `[HORARIO] No se pudo desactivar ${groupId} en la base local.`
-            );
-        }
-    } else {
-        grupo = await activarGrupo(groupId, { por: 'horario' });
-        failed = false;
-
-        if (!grupo) {
-            console.warn(
-                `[HORARIO] No se pudo activar ${groupId} en la base local.`
-            );
-        }
     }
 
     try {
@@ -144,6 +121,26 @@ for (const [groupId] of Object.entries(participating || {})) {
             `[HORARIO] No se pudo enviar el aviso a ${groupId}:`,
             error.message
         );
+    }
+
+    let grupo;
+
+    if (mode === 'restricted') {
+        grupo = await desactivarGrupo(groupId, { por: 'horario' });
+
+        if (!grupo) {
+            console.warn(
+                `[HORARIO] No se pudo desactivar ${groupId} en la base local.`
+            );
+        }
+    } else {
+        grupo = await activarGrupo(groupId, { por: 'horario' });
+
+        if (!grupo) {
+            console.warn(
+                `[HORARIO] No se pudo activar ${groupId} en la base local.`
+            );
+        }
     }
 }
     
