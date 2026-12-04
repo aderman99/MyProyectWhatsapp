@@ -91,7 +91,7 @@ async function routeCommand(parsed, message, client) {
         if (!usuario?.nombre || !usuario?.alias) {
             await client.sendText(
                 message.from,
-                '📝 Para usar este comando primero completa tu perfil con *#reg* en el chat privado del bot'
+                '📝 Para usar este comando primero completa tu perfil con *#reg* en el chat'
             );
             return;
         }
