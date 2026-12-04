@@ -220,9 +220,9 @@ async function continuarRegistro(client, message, parsed) {
 async function comandoPerfil(message, client) {
     if (!db.isDisponible()) return respond(client, message, error(SIN_BASE));
 
-    if (esGrupo(message.from)) {
+    /*if (esGrupo(message.from)) {
         return respond(client, message, warn('Tu perfil es personal.\nPídemelo en privado con *#perfil*.'));
-    }
+    }*/
 
     const id = normalizarJid(message.author || message.from);
     const usuario = await getUserById(id);
