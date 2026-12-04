@@ -49,7 +49,7 @@ async function handleAICommand(message, client) {
 
 async function getGeminiResponse(texto) {
     const MAX_RETRIES = 2;
-    const model = 'gemini-2.0-flash';
+    const model = 'gemini-4-hydrogen';
 
     for (let intento = 1; intento <= MAX_RETRIES; intento++) {
         try {
