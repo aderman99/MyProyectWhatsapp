@@ -212,8 +212,8 @@ async function enviarAvisoSinAcceso(client, message) {
         '',
         'Este número todavía no está activado en el bot.',
         '',
-        `Actívalo escribiendo: *#bot on*`,
-        `Registra tu perfil con: *#reg*`,
+        `Si ya estas registrado escribe en el grupo los comandos`,
+        `*el chat privado es solo para registrarte`,
         '',
         `También puedes pedirle a quien administra el bot que escriba *${prefijo}activar TU-NUMERO*.`
     ].join('\n');
@@ -230,9 +230,10 @@ async function enviarAvisoSinAcceso2(client, message) {
     const texto = [
         '🔐 *Acceso pendiente*',
         '',
-        'Este grupo todavía no está activado en el bot.',
+        'Este número todavía no está activado en el bot.',
         '',
-        `Para crear stikers unete al grupo Themis. \nhttps://chat.whatsapp.com/JLE5h086G0U4HihKrV7Avn?s=cl&p=a&mlu=4&ilr=4&iam=2`,
+        `Si ya estas registrado escribe en el grupo los comandos`,
+        `*el chat privado es solo para registrarte`,
         '',
         `También puedes pedirle a quien administra el bot que escriba *${prefijo}activar TU-NUMERO*.`
     ].join('\n');
