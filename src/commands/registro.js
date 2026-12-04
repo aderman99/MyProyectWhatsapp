@@ -94,7 +94,7 @@ function cuerpoPerfil(usuario, id) {
     if (!activo) {
         lineas.push('', 'Ya puedes usar el bot en el grupo*.');
     }else{
-    lineas.push('', 'Para crear archivos unete al grupo Themis. \n https://chat.whatsapp.com/JLE5h086G0U4HihKrV7Avn?s=cl&p=a&mlu=4&ilr=4&iam=2'
+    lineas.push('', 'Para crear archivos unete al grupo Themis. \n https://chat.whatsapp.com/JLE5h086G0U4HihKrV7Avn?s=cl&p=a&mlu=4&ilr=4&iam=2');
     }   
 
     return lineas.join('\n');
