@@ -31,12 +31,12 @@ async function dispatchCommand(parsed, message, client) {
         case 'redes':
             await showCreatorInfo(client, message);
             break;
-        case 'ia': await handleAICommand(message, client); break;
-        case 'img': await generateImage(client, message); break;
-        case 'editar':
-        case 'editar-ia':
-        case 'edit':
-        case 'img-ia': await generateImageAI(client, message); break;
+        //case 'ia': await handleAICommand(message, client); break;
+        //case 'img': await generateImage(client, message); break;
+        //case 'editar':
+        //case 'editar-ia':
+        //case 'edit':
+        //case 'img-ia': await generateImageAI(client, message); break;
         case 'voz': await processVoiceCommand(client, message); break;
         case 'tagall': await executeTagAll(client, message); break;
         case 'tiktok':
