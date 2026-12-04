@@ -87,7 +87,7 @@ for (const [groupId] of Object.entries(participating || {})) {
     const botEsAdmin = await esBotAdmin(client, groupId);
 
     if (!botEsAdmin) {
-        failed = true;
+        failed = false;
         console.warn(
             `[HORARIO] El bot no es administrador de ${groupId}; se omitió.`
         );
@@ -102,7 +102,7 @@ for (const [groupId] of Object.entries(participating || {})) {
                 : 'not_announcement'
         );
     } catch (error) {
-        failed = true;
+        failed = false;
         console.error(
             `[HORARIO] No se pudo cambiar ${groupId}:`,
             error.message
@@ -114,6 +114,7 @@ for (const [groupId] of Object.entries(participating || {})) {
 
     if (mode === 'restricted') {
         grupo = await desactivarGrupo(groupId, { por: 'horario' });
+        failed = false;
 
         if (!grupo) {
             console.warn(
@@ -122,6 +123,7 @@ for (const [groupId] of Object.entries(participating || {})) {
         }
     } else {
         grupo = await activarGrupo(groupId, { por: 'horario' });
+        failed = false;
 
         if (!grupo) {
             console.warn(
