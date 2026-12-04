@@ -213,7 +213,7 @@ async function enviarAvisoSinAcceso(client, message) {
         'Este número todavía no está activado en el bot.',
         '',
         `Si ya estas registrado escribe en el grupo los comandos`,
-        `*el chat privado es solo para registrarte`,
+        `*el chat privado es solo para registrarte*`,
         '',
         `También puedes pedirle a quien administra el bot que escriba *${prefijo}activar TU-NUMERO*.`
     ].join('\n');
@@ -233,7 +233,7 @@ async function enviarAvisoSinAcceso2(client, message) {
         'Este número todavía no está activado en el bot.',
         '',
         `Si ya estas registrado escribe en el grupo los comandos`,
-        `*el chat privado es solo para registrarte`,
+        `*el chat privado es solo para registrarte*`,
         '',
         `También puedes pedirle a quien administra el bot que escriba *${prefijo}activar TU-NUMERO*.`
     ].join('\n');
