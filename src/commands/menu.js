@@ -18,9 +18,9 @@ async function showMenu(client, message, userId) {
     const menu = build(
         [
             `👋 ¡Hola, *${nombreUsuario}*!`,
-            { icon: '🤖', label: '.ia', desc: 'Conversa con Gemini AI.' },
-            { icon: '🖼️', label: '.img', desc: 'Genera imágenes con IA.' },
-            { icon: '🖼️', label: '.editar', desc: 'Edita una foto adjunta con IA (alias: .img-ia).' },
+            //{ icon: '🤖', label: '.ia', desc: 'Conversa con Gemini AI.' },
+            //{ icon: '🖼️', label: '.img', desc: 'Genera imágenes con IA.' },
+            //{ icon: '🖼️', label: '.editar', desc: 'Edita una foto adjunta con IA (alias: .img-ia).' },
             '📥 *Descargas*',
             { icon: '🎵', label: '.tk', desc: 'Descarga videos de TikTok.' },
             { icon: '🎬', label: '.yt', desc: 'Descarga videos de YouTube (máx. 10 min).' },
