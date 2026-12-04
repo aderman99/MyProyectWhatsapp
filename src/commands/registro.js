@@ -92,7 +92,7 @@ function cuerpoPerfil(usuario, id) {
     ];
 
     if (!activo) {
-        lineas.push('', 'Activa el bot en este chat con *#bot on*.');
+        lineas.push('', 'Ya puedes usar el bot en el grupo*.');
     }
 
     return lineas.join('\n');
@@ -105,13 +105,13 @@ function tarjetaPerfil(texto) {
 async function comandoReg(parsed, message, client) {
     if (!db.isDisponible()) return respond(client, message, error(SIN_BASE));
 
-    if (esGrupo(message.from)) {
+    /*if (esGrupo(message.from)) {
         return respond(client, message, warn(
             'El registro es personal.\n' +
             'Escribe en mi privado y usa *#reg*.'+
             'Para crear archivos unete al grupo Themis. \n https://chat.whatsapp.com/JLE5h086G0U4HihKrV7Avn?s=cl&p=a&mlu=4&ilr=4&iam=2'
         ));
-    }
+    }*/
 
     const id = normalizarJid(message.author || message.from);
     const usuario = await getUserById(id);
