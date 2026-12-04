@@ -14,10 +14,17 @@ const { gestionarHorario } = require('./horario');
 const { comandoReg, comandoPerfil } = require('./registro');
 const { error } = require('../config/branding');
 const { tryAcquireHeavy } = require('../utils/rateLimiter');
+const { getUserById } = require('../services/userService');
 
 const HEAVY_COMMANDS = new Set([
     'ia', 'img', 'editar', 'editar-ia', 'edit', 'img-ia', 'voz',
     'tiktok', 'tk', 'yt', 's', 'st', 'sticker', 'sts', 'sta', 'stickersonido'
+]);
+
+const PROFILE_REQUIRED_COMMANDS = new Set([
+    'tiktok', 'tk', 'yt', 'voz',
+    's', 'st', 'sticker',
+    'sts', 'sta', 'stickersonido'
 ]);
 
 async function dispatchCommand(parsed, message, client) {
@@ -76,6 +83,20 @@ async function dispatchCommand(parsed, message, client) {
 }
 
 async function routeCommand(parsed, message, client) {
+
+    if (PROFILE_REQUIRED_COMMANDS.has(parsed.command)) {
+        const userId = message.author || message.from;
+        const usuario = await getUserById(userId);
+
+        if (!usuario?.nombre || !usuario?.alias) {
+            await client.sendText(
+                message.from,
+                '📝 Para usar este comando primero completa tu perfil con *#reg* en el chat privado del bot'
+            );
+            return;
+        }
+    }
+    
     if (HEAVY_COMMANDS.has(parsed.command)) {
         const userId = message.author || message.from;
         const gate = tryAcquireHeavy(userId);
