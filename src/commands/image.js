@@ -14,7 +14,7 @@ if (!API_KEY || API_KEY === 'PEGA-TU-CLAVE-AQUI-BRO') {
 } else {
     registry.setService('gemini', 'ok');
 }
-const MODEL = 'gemini-2.0-flash-preview-image-generation';
+const MODEL = 'gemini-2.0-flash-exp-image-generation';
 
 // BHK-12: los prompts de imagen se limitan (payload y cuota de la API).
 const MAX_IMAGE_PROMPT_LENGTH = 500;
