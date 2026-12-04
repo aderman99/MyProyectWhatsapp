@@ -18,12 +18,18 @@ async function esBotAdmin(client, groupId) {
     try {
         const metadata = await sock.groupMetadata(groupId);
 
+        const normalizarJid = (jid) => {
+            if (typeof jid !== 'string') return null;
+            return jid.split(':')[0].split('@')[0];
+        };
+
         const botJids = [
             sock.user?.id,
-            sock.user?.lid
+            sock.user?.lid,
+            sock.user?.jid
         ]
-            .filter(Boolean)
-            .map((jid) => jid.split(':')[0]);
+            .map(normalizarJid)
+            .filter(Boolean);
 
         const participante = metadata.participants?.find((participant) => {
             const participantJids = [
@@ -31,19 +37,23 @@ async function esBotAdmin(client, groupId) {
                 participant.phoneNumber,
                 participant.pn
             ]
-                .filter(Boolean)
-                .map((jid) => jid.split(':')[0]);
+                .map(normalizarJid)
+                .filter(Boolean);
 
             return participantJids.some((jid) => botJids.includes(jid));
         });
-      //  const participant = chat.participants.find(p => p.id._serialized === senderId);
-            const esAdmin = participante && (
-            participante?.isAdmin === true ||
-            participante?.isSuperAdmin === true ||
-            participante?.type === 'admin' ||
-            participante?.type === 'superadmin');
 
-        return esAdmin;
+        return Boolean(
+            participante &&
+            (
+                participante.isAdmin === true ||
+                participante.isSuperAdmin === true ||
+                participante.admin === 'admin' ||
+                participante.admin === 'superadmin' ||
+                participante.type === 'admin' ||
+                participante.type === 'superadmin'
+            )
+        );
     } catch (error) {
         console.warn(
             `[HORARIO] No se pudieron obtener los administradores de ${groupId}:`,
