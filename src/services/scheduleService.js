@@ -10,6 +10,9 @@ function desiredMode(hour = new Date().getHours()) {
     return hour < 8 ? 'restricted' : 'open';
 }
 
+function debeCerrarGrupo(hour = new Date().getHours()) {
+    return hour < 8;
+}
 function delay(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
@@ -75,6 +78,7 @@ async function applySchedule(client) {
     }
 
     activeAttempt = (async () => {
+        const debeCerrar = debeCerrarGrupo();
         const mode = desiredMode();
         const modeChanged = mode !== lastMode;
         const sock = client.getSocket();
@@ -140,6 +144,11 @@ async function applySchedule(client) {
                         ? 'announcement'
                         : 'not_announcement'
                 );
+                }
+                if (debeCerrar) {
+                    await desactivarGrupo(groupId, { por: 'horario' });
+                } else {
+                    await activarGrupo(groupId, { por: 'horario' });
                 }
 
                 failedGroupIds.delete(groupId);
