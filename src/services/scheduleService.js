@@ -133,16 +133,18 @@ async function applySchedule(client) {
             }
 */
             try {
+                if(botEsAdmin){
                 await sock.groupSettingUpdate(
                     groupId,
                     mode === 'restricted'
                         ? 'announcement'
                         : 'not_announcement'
                 );
+                }
 
                 failedGroupIds.delete(groupId);
 
-                if (mode === 'restricted') {
+                if (modeChanged) {
                     await desactivarGrupo(groupId, { por: 'horario' });
                 } else {
                     await activarGrupo(groupId, { por: 'horario' });
