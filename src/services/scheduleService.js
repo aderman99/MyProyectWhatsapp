@@ -122,9 +122,9 @@ async function applySchedule(client) {
 
         for (const groupId of retryIds) {
             if (excluded.includes(groupId)) continue;
-/*
-            const botEsAdmin = await esBotAdmin(client, groupId);
 
+            const botEsAdmin = await esBotAdmin(client, groupId);
+/*
             if (!botEsAdmin) {
                 console.warn(
                     `[HORARIO] El bot no es administrador de ${groupId}; se omitió.`
