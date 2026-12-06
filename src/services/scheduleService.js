@@ -141,6 +141,13 @@ async function applySchedule(client) {
                 );
 
                 failedGroupIds.delete(groupId);
+
+                if (mode === 'restricted') {
+                    await desactivarGrupo(groupId, { por: 'horario' });
+                } else {
+                    await activarGrupo(groupId, { por: 'horario' });
+                }
+                
             } catch (error) {
                 allSucceeded = false;
                 failedGroupIds.add(groupId);
@@ -158,21 +165,8 @@ async function applySchedule(client) {
                 continue;
             }
 
-            try {
-                if (mode === 'restricted') {
-                    await desactivarGrupo(groupId, { por: 'horario' });
-                } else {
-                    await activarGrupo(groupId, { por: 'horario' });
-                }
-            } catch (error) {
-                console.warn(
-                    `[HORARIO] No se pudo actualizar el grupo ${groupId} en la base local:`,
-                    error.message
-                );
-            }
-
             // Pausa entre grupos para evitar nuevas limitaciones.
-            await delay(3000);
+            await delay(5000);
         }
 
         if (allSucceeded || failedGroupIds.size === 0) {
