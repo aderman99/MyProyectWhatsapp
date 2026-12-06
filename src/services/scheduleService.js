@@ -146,8 +146,14 @@ async function applySchedule(client) {
 
                 if (modeChanged) {
                     await desactivarGrupo(groupId, { por: 'horario' });
+                    console.warn(
+                `[HORARIO] Desactivar grupo ${groupId}.`
+            );
                 } else {
                     await activarGrupo(groupId, { por: 'horario' });
+                    console.warn(
+                `[HORARIO] Activar grupo ${groupId}.`
+            );
                 }
                 
             } catch (error) {
