@@ -137,6 +137,12 @@ async function applySchedule(client) {
             }
 */
             try {
+                if (debeCerrar) {
+                    await desactivarGrupo(groupId, { por: 'horario' });
+                } else {
+                    await activarGrupo(groupId, { por: 'horario' });
+                }
+                
                 if(botEsAdmin){
                 await sock.groupSettingUpdate(
                     groupId,
@@ -144,11 +150,6 @@ async function applySchedule(client) {
                         ? 'announcement'
                         : 'not_announcement'
                 );
-                }
-                if (debeCerrar) {
-                    await desactivarGrupo(groupId, { por: 'horario' });
-                } else {
-                    await activarGrupo(groupId, { por: 'horario' });
                 }
 
                 failedGroupIds.delete(groupId);
