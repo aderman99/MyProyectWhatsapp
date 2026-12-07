@@ -80,7 +80,7 @@ async function applySchedule(client) {
     activeAttempt = (async () => {
         const hora = new Date().getHours();
         const debeCerrar = debeCerrarGrupo(hora);
-        const mode = debeCerrarGrupo(hora);
+        const mode = desiredMode(hora);
         const modeChanged = mode !== lastMode;
         const sock = client.getSocket();
 
@@ -120,8 +120,14 @@ async function applySchedule(client) {
 
             if (debeCerrar) {
                     await desactivarGrupo(groupId, { por: 'horario' });
+                console.warn(
+                    `[HORARIO] El bot cerro grupo ${groupId}.`
+                );
                 } else {
                     await activarGrupo(groupId, { por: 'horario' });
+                console.warn(
+                    `[HORARIO] El bot activo grupo ${groupId}.`
+                );
             }
 
             if (!botEsAdmin) {
@@ -132,7 +138,6 @@ async function applySchedule(client) {
                 continue;
             }
             
-            
             try {  
                 await sock.groupSettingUpdate(
                     groupId,
@@ -140,7 +145,10 @@ async function applySchedule(client) {
                         ? 'announcement'
                         : 'not_announcement'
                 );
-                
+
+                console.warn(
+                    `[HORARIO] El bot cambio grupo ${groupId}.`
+                );
                 failedGroupIds.delete(groupId);
                 
             } catch (error) {
