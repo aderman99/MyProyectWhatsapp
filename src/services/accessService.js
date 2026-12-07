@@ -230,9 +230,9 @@ async function enviarAvisoSinAcceso2(client, message) {
     const texto = [
         '🔐 *Acceso pendiente*',
         '',
-        'Este número todavía no está activado en el bot.',
+        'el bot esta durmiendo',
         '',
-        `Si ya estas registrado escribe en el grupo los comandos`,
+        `se activara solo en unas horas`,
         `*el chat privado es solo para registrarte*`,
         '',
         `También puedes pedirle a quien administra el bot que escriba *${prefijo}activar TU-NUMERO*.`
