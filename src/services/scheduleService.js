@@ -128,6 +128,7 @@ async function applySchedule(client) {
                 console.warn(
                     `[HORARIO] El bot activo grupo ${groupId}.`
                 );
+                await client.sendText(groupId, '✨ El Bot ah Despertado Correctamente.');
             }
 
             if (!botEsAdmin) {
