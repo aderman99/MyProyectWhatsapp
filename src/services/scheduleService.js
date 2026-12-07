@@ -164,7 +164,7 @@ async function applySchedule(client) {
             await delay(4000);
         }
 
-        if (allSucceeded || failedGroupIds.size === 0) {
+        if (failedGroupIds.size === 0) {
             lastMode = mode;
         } else {
             console.warn(
