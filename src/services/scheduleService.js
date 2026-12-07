@@ -96,30 +96,18 @@ async function applySchedule(client) {
             return;
         }
 
-        // Si cambió el modo, vuelve a evaluar todos los grupos.
-        // Si no cambió, solo reintenta los que fallaron anteriormente.
-        if (modeChanged) {
-            failedGroupIds = new Set();
-        }
-
         const excluded = loadExcludedGroups();
 
-        let allSucceeded = true;
-        let retryIds = [];
-
         if (modeChanged) {
-            retryIds = Object.keys(participating || {}).filter(
-                groupId => !excluded.includes(groupId)
-            );
-        } else {
-            retryIds = [...failedGroupIds].filter(
-                groupId =>
-                    participating[groupId] &&
-                    !excluded.includes(groupId)
-            );
+            failedGroupIds.clear();
         }
 
-        // No hay nada pendiente.
+        const retryIds = modeChanged
+            ? Object.keys(participating || {}).filter(id => !excluded.includes(id))
+            : [...failedGroupIds].filter(
+                  id => participating[id] && !excluded.includes(id)
+              );
+
         if (retryIds.length === 0) {
             lastMode = mode;
             return;
@@ -129,22 +117,30 @@ async function applySchedule(client) {
             if (excluded.includes(groupId)) continue;
 
             const botEsAdmin = await esBotAdmin(client, groupId);
-            try {
-                if (debeCerrar) {
+
+            if (debeCerrar) {
                     await desactivarGrupo(groupId, { por: 'horario' });
                 } else {
                     await activarGrupo(groupId, { por: 'horario' });
-                }
-                
-                if(botEsAdmin){
+            }
+
+            if (!botEsAdmin) {
+                console.warn(
+                    `[HORARIO] El bot no es administrador de ${groupId}; se omitió.`
+                );
+                failedGroupIds.delete(groupId);
+                continue;
+            }
+            
+            
+            try {  
                 await sock.groupSettingUpdate(
                     groupId,
                     mode === 'restricted'
                         ? 'announcement'
                         : 'not_announcement'
                 );
-                }
-
+                
                 failedGroupIds.delete(groupId);
                 
             } catch (error) {
@@ -165,7 +161,7 @@ async function applySchedule(client) {
             }
 
             // Pausa entre grupos para evitar nuevas limitaciones.
-            await delay(5000);
+            await delay(4000);
         }
 
         if (allSucceeded || failedGroupIds.size === 0) {
