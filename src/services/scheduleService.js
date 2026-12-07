@@ -165,7 +165,7 @@ async function applySchedule(client) {
 
                 // Espera adicional para sobrelímite de WhatsApp.
                 if (error.message === 'rate-overlimit') {
-                    await delay(10 * 1000);
+                    await delay(3 * 1000);
                 }
 
                 continue;
