@@ -78,8 +78,9 @@ async function applySchedule(client) {
     }
 
     activeAttempt = (async () => {
-        const debeCerrar = debeCerrarGrupo();
-        const mode = debeCerrarGrupo();
+        const hora = new Date().getHours();
+        const debeCerrar = debeCerrarGrupo(hora);
+        const mode = debeCerrarGrupo(hora);
         const modeChanged = mode !== lastMode;
         const sock = client.getSocket();
 
