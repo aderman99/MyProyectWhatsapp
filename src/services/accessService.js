@@ -19,7 +19,7 @@ const logger = require('../utils/logger');
 const { getUserById, registrarUsuario, activarUsuario } = require('./userService');
 const { getGrupoById, registrarGrupo } = require('./groupService');
 
-const AVISO_TTL_MS = 10 * 60 * 1000;
+const AVISO_TTL_MS = 30 * 60 * 1000;
 const AVISO_LIMITE = 500;
 const avisosEnviados = new Map();
 
