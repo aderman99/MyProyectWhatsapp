@@ -79,7 +79,7 @@ async function applySchedule(client) {
 
     activeAttempt = (async () => {
         const debeCerrar = debeCerrarGrupo();
-        const mode = desiredMode();
+        const mode = debeCerrarGrupo();
         const modeChanged = mode !== lastMode;
         const sock = client.getSocket();
 
@@ -128,14 +128,6 @@ async function applySchedule(client) {
             if (excluded.includes(groupId)) continue;
 
             const botEsAdmin = await esBotAdmin(client, groupId);
-/*
-            if (!botEsAdmin) {
-                console.warn(
-                    `[HORARIO] El bot no es administrador de ${groupId}; se omitió.`
-                );
-                continue;
-            }
-*/
             try {
                 if (debeCerrar) {
                     await desactivarGrupo(groupId, { por: 'horario' });
