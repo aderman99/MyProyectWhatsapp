@@ -123,7 +123,8 @@ async function applySchedule(client) {
                 console.warn(
                     `[HORARIO] El bot cerro el grupo ${groupId}.`
                 );
-                await client.sendText(groupId, '💤 El Bot se encuentra durmiendo💤);
+                await client.sendText(groupId, '💤 El Bot se encuentra durmiendo💤');
+                                      
                 } else {
                     await activarGrupo(groupId, { por: 'horario' });
                 console.warn(
