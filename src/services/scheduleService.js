@@ -121,12 +121,12 @@ async function applySchedule(client) {
             if (debeCerrar) {
                     await desactivarGrupo(groupId, { por: 'horario' });
                 console.warn(
-                    `[HORARIO] El bot cerro grupo ${groupId}.`
+                    `[HORARIO] El bot cerro el grupo ${groupId}.`
                 );
                 } else {
                     await activarGrupo(groupId, { por: 'horario' });
                 console.warn(
-                    `[HORARIO] El bot activo grupo ${groupId}.`
+                    `[HORARIO] El bot activo el grupo ${groupId}.`
                 );
                 await client.sendText(groupId, '✨ El Bot ah Despertado Correctamente.');
             }
