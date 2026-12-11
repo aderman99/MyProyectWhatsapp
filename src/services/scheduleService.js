@@ -91,6 +91,7 @@ async function applySchedule(client) {
         let participating;
         try {
             participating = await sock.groupFetchAllParticipating();
+            await delay(5 * 1000);
         } catch (error) {
             console.error('[HORARIO] No se pudieron listar los grupos:', error.message);
             await delay(5 * 1000);
