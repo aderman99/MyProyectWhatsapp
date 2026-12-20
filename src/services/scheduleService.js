@@ -6,6 +6,9 @@ let lastMode = null;
 let failedGroupIds = new Set();
 let activeAttempt = null;
 
+let nextGroupListAttemptAt = 0;
+let groupListFailures = 0;
+
 function desiredMode(hour = new Date().getHours()) {
     return hour < 8 ? 'restricted' : 'open';
 }
@@ -88,14 +91,33 @@ async function applySchedule(client) {
             return;
         }
 
-        let participating;
-        try {
-            participating = await sock.groupFetchAllParticipating();
-            await delay(5 * 1000);
-        } catch (error) {
-            console.error('[HORARIO] No se pudieron listar los grupos:', error.message);
-            await delay(5 * 1000);
+        if (!modeChanged && failedGroupIds.size === 0) {
             return;
+        }
+
+        if (modeChanged && Date.now() < nextGroupListAttemptAt) {
+            return;
+        }
+
+        let participating = {};
+        if (modeChanged) {
+            try {
+                participating = await sock.groupFetchAllParticipating();
+                groupListFailures = 0;
+                nextGroupListAttemptAt = 0;
+            } catch (error) {
+                groupListFailures += 1;
+                const backoffMs = Math.min(
+                    60_000 * 2 ** (groupListFailures - 1),
+                    15 * 60_000
+                );
+                nextGroupListAttemptAt = Date.now() + backoffMs;
+                console.error(
+                    `[HORARIO] No se pudieron listar los grupos; próximo intento en ${Math.ceil(backoffMs / 60_000)} min:`,
+                    error.message
+                );
+                return;
+            }
         }
 
         const excluded = loadExcludedGroups();
